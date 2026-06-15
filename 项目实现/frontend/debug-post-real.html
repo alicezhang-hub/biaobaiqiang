@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Post - See Real Errors</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .box {
+            background: #2d2d30;
+            border: 1px solid #3e3e42;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #3c3c3c;
+            color: #fff;
+            border: 1px solid #555;
+            font-family: monospace;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        button:hover { background: #0098ff; }
+        pre {
+            background: #1a1a1a;
+            padding: 15px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        .info { color: #9cdcfe; }
+        h1 { color: #dcdcaa; }
+        h2 { color: #569cd6; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 POST DEBUGGER - Shows ALL Errors</h1>
+
+    <div class="box">
+        <h2>Step 1: Check Backend Status</h2>
+        <button onclick="checkBackend()">Check if backend is running</button>
+        <pre id="backendStatus">Click to check...</pre>
+    </div>
+
+    <div class="box">
+        <h2>Step 2: Test Simple Text Post</h2>
+        <textarea id="postContent" rows="3" placeholder="Type your post content here...">Test message</textarea>
+        <button onclick="testPost()">Send POST Request (See Full Response)</button>
+        <pre id="postResult">Click to test...</pre>
+    </div>
+
+    <div class="box">
+        <h2>Step 3: Test with Image</h2>
+        <input type="file" id="imageFile" accept="image/*">
+        <br><br>
+        <button onclick="testImagePost()">Send POST with Image</button>
+        <pre id="imageResult">Select image and click to test...</pre>
+    </div>
+
+    <div class="box">
+        <h2>📋 Console Log (Real-time)</h2>
+        <pre id="consoleLog">Waiting for actions...</pre>
+    </div>
+
+<script>
+const API = 'http://localhost:8000/v1/posts';
+const log = (msg, type = 'info') => {
+    const el = document.getElementById('consoleLog');
+    const time = new Date().toLocaleTimeString();
+    const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+    el.textContent += `\n[${time}] ${prefix} ${msg}`;
+    el.scrollTop = el.scrollHeight;
+    console.log(msg);
+};
+
+async function checkBackend() {
+    const statusEl = document.getElementById('backendStatus');
+    statusEl.textContent = 'Checking...';
+    log('Checking backend connection...');
+
+    try {
+        const response = await fetch('http://localhost:8000/v1/posts?page=1&page_size=1');
+        const data = await response.json();
+
+        if (response.ok) {
+            statusEl.innerHTML = `<span class="success">✅ BACKEND IS RUNNING!</span>\n\n` +
+                `HTTP ${response.status_code}\n` +
+                `Total posts in DB: ${data.data.pagination.total}\n` +
+                `Response:\n${JSON.stringify(data, null, 2)}`;
+            log(`Backend OK! Found ${data.data.pagination.total} posts`, 'success');
+        } else {
+            statusEl.innerHTML = `<span class="error">⚠️ Backend responded but with error</span>\n\n` +
+                `HTTP ${response.status_code}\n${JSON.stringify(data, null, 2)}`;
+            log(`Backend error: HTTP ${response.status_code}`, 'error');
+        }
+    } catch (err) {
+        statusEl.innerHTML = `<span class="error">❌ CANNOT CONNECT TO BACKEND!</span>\n\n` +
+            `Error: ${err.message}\n\n` +
+            `[SOLUTION]\n` +
+            `The backend server is NOT running!\n\n` +
+            `Please run this command in a NEW terminal:\n` +
+            `cd 项目实现/backend\n` +
+            `python -c "import uvicorn; uvicorn.run('main:app', host='0.0.0.0', port=8000)"`;
+        log(`Connection failed: ${err.message}`, 'error');
+    }
+}
+
+async function testPost() {
+    const resultEl = document.getElementById('postResult');
+    const content = document.getElementById('postContent').value;
+
+    if (!content.trim()) {
+        alert('Please enter some content!');
+        return;
+    }
+
+    resultEl.textContent = 'Sending request...';
+    log(`Sending text post: "${content.substring(0, 50)}..."`);
+
+    try {
+        const postData = {
+            content: content,
+            type: "share",
+            media_urls: [],
+            tags: [],
+            is_anonymous: false
+        };
+
+        log(`Request data: ${JSON.stringify(postData)}`);
+        log(`Request URL: ${API}?author_id=demo_user`);
+
+        const startTime = Date.now();
+        const response = await fetch(`${API}?author_id=demo_user`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(postData)
+        });
+        const elapsed = Date.now() - startTime;
+
+        log(`Response received in ${elapsed}ms`);
+        log(`HTTP Status: ${response.status}`);
+
+        // Get raw text first
+        const responseText = await response.text();
+        log(`Raw response length: ${responseText.length} chars`);
+
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch(e) {
+            data = {raw_text: responseText};
+        }
+
+        if (response.ok) {
+            resultEl.innerHTML = `<span class="success">✅ SUCCESS! Post created!</span>\n\n` +
+                `Time: ${elapsed}ms\n` +
+                `Status: HTTP ${response.status_code}\n\n` +
+                `Full Response:\n${JSON.stringify(data, null, 2)}`;
+
+            log(`POST SUCCESS! Post ID: ${data.data?.post_id || 'unknown'}`, 'success');
+
+            if (data.data?.post_id) {
+                log(`✅ You can now see this post in the list!`, 'success');
+            }
+        } else {
+            resultEl.innerHTML = `<span class="error">❌ POST FAILED!</span>\n\n` +
+                `Time: ${elapsed}ms\n` +
+                `Status Code: HTTP ${response.status_code}\n` +
+                `Status Text: ${response.statusText}\n\n` +
+                `Error Details:\n${JSON.stringify(data, null, 2)}\n\n` +
+                `[COPY THIS ERROR AND SEND TO DEVELOPER]`;
+
+            log(`POST FAILED: HTTP ${response.status_code}`, 'error');
+            if (data.detail) log(`Error detail: ${data.detail}`, 'error');
+            if (data.message) log(`Error message: ${data.message}`, 'error');
+        }
+
+    } catch (err) {
+        resultEl.innerHTML = `<span class="error">❌ REQUEST ERROR!</span>\n\n` +
+            `${err.message}\n\n${err.stack || ''}`;
+        log(`Request error: ${err.message}`, 'error');
+    }
+}
+
+async function testImagePost() {
+    const resultEl = document.getElementById('imageResult');
+    const fileInput = document.getElementById('imageFile');
+
+    if (!fileInput.files[0]) {
+        alert('Please select an image file first!');
+        return;
+    }
+
+    const file = fileInput.files[0];
+    resultEl.textContent = 'Reading and uploading image...';
+    log(`Selected file: ${file.name} (${(file.size/1024).toFixed(1)} KB)`);
+
+    try {
+        // Convert to base64
+        const reader = new FileReader();
+        const base64Promise = new Promise((resolve, reject) => {
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+
+        const base64Data = await base64Promise;
+        log(`Image converted to base64 (${base64Data.length} chars)`);
+
+        const postData = {
+            content: "Test post WITH IMAGE 📷",
+            type: "share",
+            media_urls: [{
+                type: "image",
+                url: base64Data
+            }],
+            tags: ["image", "test"],
+            is_anonymous: false
+        };
+
+        log(`Sending image post...`);
+        const startTime = Date.now();
+
+        const response = await fetch(`${API}?author_id=demo_user`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(postData)
+        });
+
+        const elapsed = Date.now() - startTime;
+        log(`Response in ${elapsed}ms - HTTP ${response.status}`);
+
+        const data = await response.json();
+
+        if (response.ok) {
+            resultEl.innerHTML = `<span class="success">✅ IMAGE POST SUCCESS!</span>\n\n` +
+                `File: ${file.name}\n` +
+                `Size: ${(file.size/1024).toFixed(1)} KB\n` +
+                `Base64 size: ${(base64Data.length/1024).toFixed(1)} KB\n` +
+                `Time: ${elapsed}ms\n\n` +
+                `Response:\n${JSON.stringify(data, null, 2)}`;
+            log(`Image post SUCCESS!`, 'success');
+        } else {
+            resultEl.innerHTML = `<span class="error">❌ IMAGE POST FAILED!</span>\n\n` +
+                `HTTP ${response.status_code}\n\n` +
+                `Error:\n${JSON.stringify(data, null, 2)}`;
+            log(`Image post FAILED: ${data.detail || data.message}`, 'error');
+        }
+
+    } catch (err) {
+        resultEl.innerHTML = `<span class="error">❌ ERROR: ${err.message}</span>`;
+        log(`Error: ${err.message}`, 'error');
+    }
+}
+
+// Auto-check on load
+window.onload = () => {
+    log('Page loaded. Click buttons to start testing.');
+    setTimeout(checkBackend, 1000);
+};
+</script>
+</body>
+</html>

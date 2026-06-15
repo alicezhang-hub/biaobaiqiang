@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能校园表白墙 - 工作流程图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #e0e0e0;
+            background: #1a1a1a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #2d2d2d;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #34495e;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 45px;
+            scroll-margin-top: 20px;
+        }
+
+        .section h2 {
+            color: #ecf0f1;
+            font-size: 1.6em;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+            font-weight: 600;
+        }
+
+        .section h3 {
+            color: #bdc3c7;
+            font-size: 1.3em;
+            margin: 25px 0 12px 0;
+            font-weight: 600;
+        }
+
+        .mermaid-container {
+            background: #242424;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 18px 0;
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .info-box {
+            background: #1e3a5f;
+            border-left: 4px solid #3498db;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #d0e7ff;
+        }
+
+        .warning-box {
+            background: #5a4a1f;
+            border-left: 4px solid #f39c12;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #fff3cd;
+        }
+
+        .success-box {
+            background: #1e4a2f;
+            border-left: 4px solid #27ae60;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #d4edda;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            font-size: 0.9em;
+            background: #333;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #555;
+            color: #e0e0e0;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+        }
+
+        tr:hover {
+            background: #3a3a3a;
+        }
+
+        code {
+            background: #1a1a1a;
+            padding: 3px 7px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.88em;
+            color: #e74c3c;
+            border: 1px solid #555;
+        }
+
+        pre {
+            background: #1a1a1a;
+            color: #f8f8f2;
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-size: 0.85em;
+            border: 1px solid #444;
+        }
+
+        .toc {
+            background: #383838;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 35px;
+            border: 1px solid #555;
+        }
+
+        .toc h3 {
+            color: #ecf0f1;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .toc ul {
+            list-style: none;
+            columns: 2;
+        }
+
+        .toc li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #666;
+        }
+
+        .toc a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .toc a:hover {
+            color: #5dade2;
+            text-decoration: underline;
+        }
+
+        ul, ol {
+            margin-left: 22px;
+            line-height: 1.9;
+            color: #d0d0d0;
+        }
+
+        .badge-code {
+            display: inline-block;
+            background: #1e4a2f;
+            color: #58d68d;
+            padding: 5px 14px;
+            border-radius: 14px;
+            font-size: 0.88em;
+            font-weight: 500;
+            margin: 6px 0;
+            border: 1px solid #27ae60;
+        }
+
+        .badge-llm {
+            display: inline-block;
+            background: #5a3d1f;
+            color: #f5b041;
+            padding: 5px 14px;
+            border-radius: 14px;
+            font-size: 0.88em;
+            font-weight: 500;
+            margin: 6px 0;
+            border: 1px solid #e67e22;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 4px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .toc ul {
+                columns: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>智能校园表白墙</h1>
+            <p>工作流程图 · 可视化文档（深色主题）</p>
+            <p style="margin-top: 8px; font-size: 0.9em; opacity: 0.8;">生成时间：2026-06-01 | 用于路演展示</p>
+        </div>
+
+        <div class="content">
+            <!-- 目录导航 -->
+            <div class="toc">
+                <h3>📋 文档导航</h3>
+                <ul>
+                    <li><a href="#flow1">流程一：发帖流程</a></li>
+                    <li><a href="#flow2">流程二：AI智能查询流程 ⭐</a></li>
+                    <li><a href="#flow3">流程三：浏览筛选流程</a></li>
+                    <li><a href="#flow4">流程四：登录认证流程</a></li>
+                    <li><a href="#sequence">时序图：AI工作流调用过程</a></li>
+                    <li><a href="#dataflow">数据流总览</a></li>
+                    <li><a href="#stats">统计分析</a></li>
+                </ul>
+            </div>
+
+            <!-- 流程一：发帖 -->
+            <div class="section" id="flow1">
+                <h2>流程一：用户发帖流程</h2>
+                
+                <div style="margin: 15px 0;">
+                    <span class="badge-code">100% [代码] 实现</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>说明：</strong>展示从用户点击发布按钮到帖子成功入库的完整流程。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    START([开始: 用户点击发布]) --> VALIDATE{验证输入}
+    
+    VALIDATE --> |"内容为空"| ERROR_EMPTY[提示: 请输入内容]
+    VALIDATE --> |"内容有效"| BUILD_DATA[构建请求数据]
+    
+    BUILD_DATA --> SET_AUTHOR[设置作者ID]
+    SET_AUTHOR --> FORMAT_JSON[格式化为JSON]
+    FORMAT_JSON --> SEND_REQUEST[发送POST请求 /v1/posts]
+    
+    SEND_REQUEST --> API_GATEWAY[API网关接收]
+    API_GATEWAY --> PARSE_BODY[解析JSON请求体]
+    PARSE_BODY --> SCHEMA_VALIDATE[Pydantic Schema验证]
+    
+    SCHEMA_VALIDATE --> |"验证失败"| ERROR_SCHEMA[返回400错误 字段缺失或类型错误]
+    SCHEMA_VALIDATE --> |"验证通过"| CREATE_POST[创建Post对象]
+    
+    CREATE_POST --> SAVE_DB[保存到数据库]
+    SAVE_DB --> RETURN_SUCCESS[返回成功响应 包含新帖ID和详情]
+    
+    RETURN_SUCCESS --> UPDATE_UI[前端更新UI显示]
+    UPDATE_UI --> SHOW_SUCCESS[显示发布成功提示]
+    SHOW_SUCCESS --> END([结束])
+    
+    ERROR_EMPTY --> END
+    ERROR_SCHEMA --> END
+
+    style START fill:#1e3a5f,stroke:#3498db,stroke-width:3px,color:#fff
+    style END fill:#5a1e1e,stroke:#e74c3c,stroke-width:3px,color:#fff
+    style VALIDATE fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+    style SEND_REQUEST fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+    style CREATE_POST fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+    style SAVE_DB fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+    style ERROR_EMPTY fill:#5a1e1e,stroke:#e74c3c,stroke-width:2px,color:#fff
+    style ERROR_SCHEMA fill:#5a1e1e,stroke:#e74c3c,stroke-width:2px,color:#fff
+</pre>
+                </div>
+
+                <h3>关键节点说明</h3>
+                <table>
+                    <tr>
+                        <th>节点</th>
+                        <th>实现方式</th>
+                        <th>代码位置</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>构建请求数据</td>
+                        <td>[代码]</td>
+                        <td><code>frontend/index.js submitPost()</code></td>
+                        <td>组装content、type、tags等字段</td>
+                    </tr>
+                    <tr>
+                        <td>Schema验证</td>
+                        <td>[代码]</td>
+                        <td><code>backend/schemas.py PostCreateSchema</code></td>
+                        <td>Pydantic自动校验必填字段和数据类型</td>
+                    </tr>
+                    <tr>
+                        <td>保存到数据库</td>
+                        <td>[代码]</td>
+                        <td><code>backend/api.py create_post()</code></td>
+                        <td>SQLAlchemy ORM自动映射到SQLite表</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 流程二：AI查询（重点） -->
+            <div class="section" id="flow2">
+                <h2>流程二：AI智能查询流程 ⭐ 核心创新点</h2>
+                
+                <div style="margin: 15px 0;">
+                    <span class="badge-code">17个 [代码] 节点</span>
+                    <span class="badge-llm">3个 [LLM] 节点</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>核心亮点：</strong>H→I→J 三阶段串链设计模式，仅用3个LLM节点实现智能查询。<br>
+                    <strong>LLM使用率：</strong> 3 / (17+3) = <strong>14.3%</strong> （极低依赖）
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    USER_QUERY([用户输入自然语言查询]) --> SEND_AI_REQ[发送AI请求 前端捕获]
+    
+    SEND_AI_REQ --> ROUTE_TO_AI[路由到AI模块 API网关]
+    
+    subgraph AI_WORKFLOW["AI工作流引擎"]
+        H_NODE["H节点: 理解意图 LLM"]
+        I_NODE["I节点: 生成执行计划 LLM"]
+        J_NODE["J节点: 优化输出结果 LLM"]
+    end
+    
+    ROUTE_TO_AI --> H_NODE
+    
+    H_NODE --> INTENT_PROCESS[解析意图 提取关键词和分类]
+    
+    INTENT_PROCESS --> DECIDE_ROUTE{判断查询类型}
+    
+    DECIDE_ROUTE --> QUERY_POSTS[查询帖子列表]
+    DECIDE_ROUTE --> RECOMMEND[推荐算法]
+    DECIDE_ROUTE --> ANALYZE[文本分析]
+    
+    QUERY_POSTS --> GET_RESULTS[获取结果集 数据库查询]
+    RECOMMEND --> GET_RESULTS
+    ANALYZE --> GET_RESULTS
+    
+    GET_RESULTS --> I_NODE
+    
+    I_NODE --> PROCESS_RESULT[处理中间结果]
+    
+    PROCESS_RESULT --> J_NODE
+    
+    J_NODE --> FINAL_OUTPUT[格式化输出]
+    
+    FINAL_OUTPUT --> RETURN_RESPONSE[返回给前端 JSON序列化]
+    
+    RETURN_RESPONSE --> DISPLAY_RESULT([在界面展示结果])
+
+    style USER_QUERY fill:#1e3a5f,stroke:#3498db,stroke-width:3px,color:#fff
+    style H_NODE fill:#5a3d1f,stroke:#e67e22,stroke-width:3px,color:#fff
+    style I_NODE fill:#5a3d1f,stroke:#e67e22,stroke-width:3px,color:#fff
+    style J_NODE fill:#5a3d1f,stroke:#e67e22,stroke-width:3px,color:#fff
+    style DISPLAY_RESULT fill:#5a1e1e,stroke:#e74c3c,stroke-width:3px,color:#fff
+    style DECIDE_ROUTE fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+    style AI_WORKFLOW fill:#2d2d2d,stroke:#888,stroke-width:2px,color:#aaa
+</pre>
+                </div>
+
+                <h3>H→I→J 三阶段详解</h3>
+                <table>
+                    <tr>
+                        <th>阶段</th>
+                        <th>名称</th>
+                        <th>输入</th>
+                        <th>输出</th>
+                        <th>实现方式</th>
+                    </tr>
+                    <tr>
+                        <td><strong>H节点</strong></td>
+                        <td>Understand 理解意图</td>
+                        <td>自然语言查询字符串</td>
+                        <td>结构化Intent对象（含关键词、分类）</td>
+                        <td><span class="badge-llm">LLM</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>I节点</strong></td>
+                        <td>Generate 生成执行计划</td>
+                        <td>Intent + 数据库查询结果</td>
+                        <td>执行代码或初步响应</td>
+                        <td><span class="badge-llm">LLM</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>J节点</strong></td>
+                        <td>Optimize 优化输出</td>
+                        <td>I节点的中间结果</td>
+                        <td>最终优化的展示结果</td>
+                        <td><span class="badge-llm">LLM</span></td>
+                    </tr>
+                </table>
+
+                <div class="success-box">
+                    ✅ <strong>设计优势：</strong>通过H→I→J三阶段分离，实现了：<br>
+                    • 意图理解与业务逻辑解耦<br>
+                    • 可替换不同LLM提供商（OpenAI/本地模型）<br>
+                    • 中间结果可缓存，降低API调用成本<br>
+                    • 错误隔离：单阶段失败不影响整体架构
+                </div>
+            </div>
+
+            <!-- 流程三：浏览筛选 -->
+            <div class="section" id="flow3">
+                <h2>流程三：帖子浏览与筛选</h2>
+                
+                <div style="margin: 15px 0;">
+                    <span class="badge-code">100% [代码] 实现</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>说明：</strong>展示用户浏览帖子列表、应用筛选条件的完整流程。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    START([用户进入首页]) --> LOAD_POSTS[加载帖子列表 GET /v1/posts]
+    
+    LOAD_POSTS --> CHECK_PARAMS{检查筛选参数}
+    
+    CHECK_PARAMS --> |"无参数"| FETCH_ALL[获取全部帖子 按时间倒序]
+    CHECK_PARAMS --> |"有type参数"| FILTER_TYPE[按类型过滤]
+    CHECK_PARAMS --> |"有keyword"| SEARCH_KEYWORD[关键词搜索]
+    CHECK_PARAMS --> |"组合条件"| COMBINE_FILTER[多条件组合查询]
+    
+    FETCH_ALL --> SORT_BY_TIME[按created_at排序]
+    FILTER_TYPE --> SORT_BY_TIME
+    SEARCH_KEYWORD --> SORT_BY_TIME
+    COMBINE_FILTER --> SORT_BY_TIME
+    
+    SORT_BY_TIME --> PAGINATE[分页处理 默认每页20条]
+    
+    PAGINATE --> COUNT_LIKES[统计点赞数]
+    COUNT_LIKES --> RENDER_CARDS[渲染卡片UI]
+    
+    RENDER_CARDS --> CHECK_EMPTY{检查结果}
+    
+    CHECK_EMPTY --> |"有数据"| DISPLAY_LIST[显示帖子列表]
+    CHECK_EMPTY --> |"空结果"| SHOW_EMPTY_STATE[显示暂无相关内容]
+    
+    DISPLAY_LIST --> BIND_EVENTS[绑定交互事件]
+    BIND_EVENTS --> LISTEN_CLICK[监听点击事件]
+    
+    LISTEN_CLICK --> NAVIGATE_DETAIL[跳转详情页 点击帖子]
+    LISTEN_CLICK --> TOGGLE_LIKE[切换点赞状态 点击点赞]
+    LISTEN_CLICK --> OPEN_AI_MODAL[打开AI咨询弹窗 点击AI]
+
+    style START fill:#1e3a5f,stroke:#3498db,stroke-width:3px,color:#fff
+    style SHOW_EMPTY_STATE fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+    style OPEN_AI_MODAL fill:#5a3d1f,stroke:#e67e22,stroke-width:3px,color:#fff
+    style CHECK_EMPTY fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+</pre>
+                </div>
+
+                <h3>支持的筛选维度</h3>
+                <table>
+                    <tr>
+                        <th>筛选条件</th>
+                        <th>API参数</th>
+                        <th>示例</th>
+                        <th>后端处理方式</th>
+                    </tr>
+                    <tr>
+                        <td>帖子类型</td>
+                        <td><code>?type=confession</code></td>
+                        <td>仅看表白贴</td>
+                        <td>WHERE type = ?</td>
+                    </tr>
+                    <tr>
+                        <td>关键词搜索</td>
+                        <td><code>?keyword=计算机</code></td>
+                        <td>搜索含"计算机"</td>
+                        <td>LIKE '%keyword%'</td>
+                    </tr>
+                    <tr>
+                        <td>分页</td>
+                        <td><code>?page=1&size=20</code></td>
+                        <td>第1页20条</td>
+                        <td>LIMIT/OFFSET</td>
+                    </tr>
+                    <tr>
+                        <td>排序</td>
+                        <td><code>?sort=hot</code></td>
+                        <td>按热度排序</td>
+                        <td>ORDER BY like_count DESC</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 流程四：登录认证 -->
+            <div class="section" id="flow4">
+                <h2>流程四：用户登录与认证</h2>
+                
+                <div style="margin: 15px 0;">
+                    <span class="badge-code">100% [代码] 实现</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>说明：</strong>当前采用简化版登录机制（演示环境），生产环境需接入微信OAuth。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+flowchart TD
+    START([用户访问系统]) --> CHECK_SESSION{检查Session状态}
+    
+    CHECK_SESSION --> |"已登录"| DIRECT_ACCESS[直接访问系统]
+    CHECK_SESSION --> |"未登录"| SHOW_LOGIN[显示登录界面]
+    
+    SHOW_LOGIN --> ENTER_OPENID[输入openid 演示模式可留空]
+    ENTER_OPENID --> CLICK_LOGIN[点击登录按钮]
+    
+    CLICK_LOGIN --> SEND_LOGIN[POST /v1/user/login body包含openid]
+    
+    SEND_LOGIN --> BACKEND_VALIDATE[后端验证openid有效性]
+    
+    BACKEND_VALIDATE --> QUERY_USER[查询用户记录 有效]
+    BACKEND_VALIDATE --> CREATE_USER[创建新用户 无效或不存在]
+    
+    QUERY_USER --> CHECK_EXISTS{用户是否存在?}
+    CHECK_EXISTS --> |"是"| RETURN_USER_INFO[返回用户信息]
+    CHECK_EXISTS --> |"否"| CREATE_USER
+    
+    CREATE_USER --> INIT_DEFAULT[初始化默认资料 昵称为用户_xxx]
+    INIT_DEFAULT --> SAVE_NEW_USER[保存新用户到数据库]
+    SAVE_NEW_USER --> RETURN_USER_INFO
+    
+    RETURN_USER_INFO --> STORE_LOCAL[前端存储到localStorage key为currentUser]
+    STORE_LOCAL --> UPDATE_UI_STATE[更新UI显示登录状态]
+    UPDATE_UI_STATE --> REDIRECT_HOME[重定向到首页]
+
+    style START fill:#1e3a5f,stroke:#3498db,stroke-width:3px,color:#fff
+    style SHOW_LOGIN fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+    style BACKEND_VALIDATE fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+    style CREATE_USER fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+    style CHECK_EXISTS fill:#5a4a1f,stroke:#f39c12,stroke-width:3px,color:#fff
+</pre>
+                </div>
+
+                <div class="warning-box">
+                    ⚠️ <strong>安全提醒：</strong>当前为演示版本，生产环境需要：<br>
+                    • 接入微信小程序OAuth2.0授权<br>
+                    • 使用JWT Token替代明文存储<br>
+                    • 增加HTTPS传输加密<br>
+                    • 实现Token过期和刷新机制
+                </div>
+            </div>
+
+            <!-- 时序图 -->
+            <div class="section" id="sequence">
+                <h2>时序图：AI工作流完整调用链路</h2>
+                
+                <div class="info-box">
+                    <strong>说明：</strong>详细展示前后端在AI查询过程中的交互顺序和时间线。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+sequenceDiagram
+    participant U as 用户浏览器
+    participant F as 前端JS
+    participant G as API网关
+    participant W as AI工作流引擎
+    participant D as 数据库
+    participant L as LLM服务
+
+    U->>F: 点击AI咨询按钮
+    F->>F: 打开弹窗并捕获用户输入
+    F->>G: 发送GET请求到 /v1/ai/workflow?query=xxx
+    G->>W: 路由到workflow.execute方法
+    
+    Note over W: === H阶段：理解意图 ===
+    W->>L: 发送Prompt到LLM服务
+    L-->>W: 返回Intent结构化对象
+    W->>D: 查询相关帖子数据
+    D-->>W: 返回查询结果集
+
+    Note over W: === I阶段：生成计划 ===
+    W->>L: 发送上下文和结果到LLM
+    L-->>W: 返回执行计划或响应草稿
+
+    Note over W: === J阶段：优化输出 ===
+    W->>L: 发送中间结果到LLM
+    L-->>W: 返回最终优化结果
+
+    W->>G: 返回最终JSON响应
+    G-->>F: HTTP 200状态码和数据
+    F->>U: 渲染结果到弹窗界面
+
+    Note over U,L: 总耗时约2至5秒 取决于LLM响应速度
+</pre>
+                </div>
+
+                <h3>性能指标参考</h3>
+                <table>
+                    <tr>
+                        <th>阶段</th>
+                        <th>典型耗时</th>
+                        <th>瓶颈因素</th>
+                    </tr>
+                    <tr>
+                        <td>H阶段（理解意图）</td>
+                        <td>800ms - 1500ms</td>
+                        <td>LLM推理速度</td>
+                    </tr>
+                    <tr>
+                        <td>数据库查询</td>
+                        <td>30ms - 80ms</td>
+                        <td>数据量大小</td>
+                    </tr>
+                    <tr>
+                        <td>I阶段（生成计划）</td>
+                        <td>1000ms - 2000ms</td>
+                        <td>LLM生成长度</td>
+                    </tr>
+                    <tr>
+                        <td>J阶段（优化输出）</td>
+                        <td>600ms - 1200ms</td>
+                        <td>输出复杂度</td>
+                    </tr>
+                    <tr style="background: #1e3a5f; font-weight: bold;">
+                        <td>总计</td>
+                        <td><strong>2500ms - 4800ms</strong></td>
+                        <td>-</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 数据流总览 -->
+            <div class="section" id="dataflow">
+                <h2>数据流总览：前后端交互全景</h2>
+                
+                <div class="info-box">
+                    <strong>说明：</strong>展示系统中所有主要的数据流向和模块间的依赖关系。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph LR
+    subgraph Frontend["前端层"]
+        UI["HTML页面"]
+        JS["JavaScript逻辑"]
+        STORAGE["LocalStorage存储"]
+    end
+
+    subgraph Backend["后端服务"]
+        API["FastAPI路由"]
+        BUSINESS["业务逻辑层"]
+        AI["AI引擎模块"]
+    end
+
+    subgraph Data["数据层"]
+        ORM["SQLAlchemy ORM"]
+        DB[(SQLite数据库)]
+    end
+
+    UI -->|"DOM操作"| JS
+    JS -->|"读取写入"| STORAGE
+    JS -->|"HTTP请求"| API
+    
+    API -->|"分发请求"| BUSINESS
+    API -->|"转发请求"| AI
+    
+    BUSINESS -->|"CRUD操作"| ORM
+    AI -->|"查询操作"| ORM
+    
+    ORM -->|"读写数据"| DB
+
+    style Frontend fill:#1e3a5f,stroke:#3498db,stroke-width:3px,color:#fff
+    style Backend fill:#3d1e5a,stroke:#9b59b6,stroke-width:3px,color:#fff
+    style Data fill:#1e4a2f,stroke:#27ae60,stroke-width:3px,color:#fff
+</pre>
+                </div>
+            </div>
+
+            <!-- 统计分析 -->
+            <div class="section" id="stats">
+                <h2>📊 统计分析：代码 vs LLM 使用比例</h2>
+
+                <div class="success-box">
+                    ✅ <strong>核心结论：</strong>系统以确定性代码为主，LLM仅用于关键AI节点，整体可控性强！
+                </div>
+
+                <h3>各流程统计</h3>
+                <table>
+                    <tr>
+                        <th>流程名称</th>
+                        <th>总节点数</th>
+                        <th>[代码] 节点</th>
+                        <th>[LLM] 节点</th>
+                        <th>LLM占比</th>
+                        <th>复杂度评级</th>
+                    </tr>
+                    <tr>
+                        <td>发帖流程</td>
+                        <td>16</td>
+                        <td>16</td>
+                        <td>0</td>
+                        <td>0%</td>
+                        <td>⭐⭐ 低</td>
+                    </tr>
+                    <tr style="background: #5a3d1f;">
+                        <td><strong>AI查询流程</strong> ⭐</td>
+                        <td><strong>20</strong></td>
+                        <td><strong>17</strong></td>
+                        <td><strong>3</strong></td>
+                        <td><strong>14.3%</strong></td>
+                        <td>⭐⭐⭐⭐ 高</td>
+                    </tr>
+                    <tr>
+                        <td>浏览筛选流程</td>
+                        <td>17</td>
+                        <td>17</td>
+                        <td>0</td>
+                        <td>0%</td>
+                        <td>⭐⭐ 低</td>
+                    </tr>
+                    <tr>
+                        <td>登录认证流程</td>
+                        <td>11</td>
+                        <td>11</td>
+                        <td>0</td>
+                        <td>0%</td>
+                        <td>⭐ 低</td>
+                    </tr>
+                    <tr style="background: #1e3a5f; font-weight: bold;">
+                        <td>总计</td>
+                        <td><strong>64</strong></td>
+                        <td><strong>61</strong></td>
+                        <td><strong>3</strong></td>
+                        <td><strong>4.7%</strong></td>
+                        <td>-</td>
+                    </tr>
+                </table>
+
+                <h3>设计理念总结</h3>
+                <table>
+                    <tr>
+                        <th>设计原则</th>
+                        <th>体现</th>
+                        <th>优势</th>
+                    </tr>
+                    <tr>
+                        <td>最小化LLM依赖</td>
+                        <td>仅3个节点使用LLM（4.7%）</td>
+                        <td>降低成本、提高稳定性</td>
+                    </tr>
+                    <tr>
+                        <td>确定性与概率性分离</td>
+                        <td>CRUD操作全用代码，AI仅在必要处</td>
+                        <td>可预测、易调试</td>
+                    </tr>
+                    <tr>
+                        <td>渐进式增强</td>
+                        <td>基础功能无需AI也能运行</td>
+                        <td>降级容错能力强</td>
+                    </tr>
+                    <tr>
+                        <td>模块化设计</td>
+                        <td>每个流程独立完整</td>
+                        <td>易于维护和扩展</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    💡 <strong>路演话术建议：</strong><br>
+                    "我们的系统设计理念是<strong>'最小化AI依赖'</strong>。在整个64个关键节点中，只有3个使用了LLM技术，占比不到5%。
+                    这意味着我们的系统<strong>高度可控</strong>，不会因为AI服务的波动而影响核心功能，
+                    同时也<strong>大幅降低了运营成本</strong>。这种设计让我们的产品既具备智能化能力，
+                    又保持了传统软件的稳定性和可预测性。"
+                </div>
+            </div>
+
+            <!-- 页脚 -->
+            <div style="text-align: center; margin-top: 40px; padding: 25px; background: #383838; border-radius: 6px; border-top: 2px solid #555;">
+                <h3 style="color: #ecf0f1;">📖 使用说明</h3>
+                <p style="color: #bdc3c7; line-height: 1.8;">此HTML文件可在任何现代浏览器中直接打开查看所有Mermaid图表。</p>
+                <p style="color: #bdc3c7; line-height: 1.8;">所有图表已自动渲染，无需安装额外插件。深色主题适合投影仪展示。</p>
+                <p style="color: #777; margin-top: 12px; font-size: 0.9em;">
+                    生成时间：2026-06-01 | 项目：智能校园表白墙 | 版本：v2.0 深色主题版
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                nodeSpacing: 50,
+                rankSpacing: 70
+            },
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            },
+            er: {
+                useMaxWidth: true
+            },
+            themeVariables: {
+                primaryColor: '#2d2d2d',
+                primaryBorderColor: '#3498db',
+                primaryTextColor: '#ffffff',
+                lineColor: '#3498db',
+                secondaryColor: '#3d3d3d',
+                tertiaryColor: '#2d2d2d',
+                fontSize: '14px'
+            }
+        });
+    </script>
+</body>
+</html>

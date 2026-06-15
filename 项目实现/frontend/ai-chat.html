@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 智能聊天 - 校园表白墙</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    display: flex;
+    flex-direction: column;
+}
+
+/* 顶部 */
+.chat-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    z-index: 10;
+}
+.back-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    margin-right: 12px;
+}
+.ai-avatar {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-right: 12px;
+}
+.chat-header-info { flex: 1; }
+.chat-header-title { font-size: 17px; font-weight: 600; }
+.chat-header-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.session-tag {
+    background: rgba(255,255,255,0.18);
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* 消息区 */
+.chat-container {
+    flex: 1 1 0;
+    min-height: 0;          /* 关键：允许 flex 子项收缩到内容以下 */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 14px 20px;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    position: relative;
+}
+
+.welcome-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px 18px;
+    box-shadow: 0 4px 20px rgba(102,126,234,0.1);
+    margin-bottom: 20px;
+    text-align: center;
+}
+.welcome-card .em { font-size: 40px; margin-bottom: 10px; }
+.welcome-card h3 { color: #333; font-size: 17px; margin-bottom: 8px; }
+.welcome-card p { color: #777; font-size: 13px; line-height: 1.6; }
+
+.quick-queries {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 14px;
+    justify-content: center;
+}
+.quick-q {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    border: 1px solid #e0e6ed;
+    color: #555;
+    padding: 7px 14px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.quick-q:hover { background: #667eea; color: white; transform: translateY(-1px); }
+
+.message { display: flex; margin-bottom: 16px; animation: fadeIn 0.3s; }
+.message.user { flex-direction: row-reverse; }
+.message .bubble {
+    max-width: 75%;
+    padding: 12px 15px;
+    border-radius: 16px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    word-break: break-word;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.message .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.message.user .avatar { margin-left: 8px; background: #667eea; color: white; }
+.message.assistant .avatar { margin-right: 8px; background: linear-gradient(135deg, #667eea, #764ba2); }
+
+.message.assistant .bubble {
+    background: white;
+    color: #333;
+    border-top-left-radius: 4px;
+}
+.message.user .bubble {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-top-right-radius: 4px;
+}
+.message .bubble .em-emoji { font-size: 18px; margin-right: 4px; }
+
+.message .meta {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 4px;
+    text-align: right;
+}
+.message.assistant .meta { text-align: left; margin-left: 4px; }
+
+.recommend-cards {
+    margin-top: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.rec-card {
+    background: #f8f9ff;
+    border-left: 3px solid #667eea;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.rec-card:hover { background: #eef1ff; }
+.rec-card .reason { color: #667eea; font-size: 11.5px; margin-top: 4px; }
+.rec-card .author { color: #999; font-size: 11.5px; }
+
+.suggestions {
+    margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+}
+.sug-chip {
+    background: #f5f7fa;
+    border: 1px solid #e0e6ed;
+    color: #667eea;
+    padding: 5px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.sug-chip:hover { background: #667eea; color: white; }
+
+.thinking { display: flex; margin-bottom: 16px; }
+.thinking .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white;
+    margin-right: 8px;
+}
+.thinking-dots {
+    background: white;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    display: flex; gap: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.thinking-dots span {
+    width: 7px; height: 7px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+/* 输入区 */
+.input-area {
+    flex-shrink: 0;
+    background: white;
+    border-top: 1px solid #eee;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px;
+    align-items: center;
+    z-index: 20;
+    box-shadow: 0 -2px 15px rgba(0,0,0,0.05);
+}
+.chat-input {
+    flex: 1;
+    border: 1.5px solid #e0e6ed;
+    border-radius: 22px;
+    padding: 10px 16px;
+    font-size: 14.5px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #f8f9fa;
+}
+.chat-input:focus { border-color: #667eea; background: white; }
+.send-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+}
+.send-btn:active { transform: scale(0.92); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 工作流详情（长按/点击 message 可展开） */
+.worker-tags {
+    margin-top: 6px;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    margin-left: 4px;
+}
+.worker-tag {
+    background: rgba(102,126,234,0.1);
+    color: #667eea;
+    padding: 1px 7px;
+    border-radius: 8px;
+    font-size: 10.5px;
+}
+
+/* 滚到底按钮 */
+.scroll-bottom-btn {
+    position: absolute;
+    right: 16px; bottom: 18px;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    border: none;
+    color: #667eea;
+    font-size: 18px;
+    cursor: pointer;
+    display: none;
+    z-index: 5;
+    transition: opacity 0.2s;
+}
+.scroll-bottom-btn.show { display: block; }
+.scroll-bottom-btn:active { transform: scale(0.92); }
+
+/* 历史会话 popup */
+.history-popup-mask {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn 0.2s;
+}
+.history-popup-mask.show { display: flex; }
+.history-popup {
+    width: 100%; max-width: 500px;
+    background: #f8f9fa;
+    border-radius: 18px 18px 0 0;
+    max-height: 70vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.15);
+    animation: slideUp 0.25s;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.history-popup-header {
+    padding: 14px 18px;
+    background: white;
+    border-bottom: 1px solid #eee;
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 600; color: #333;
+}
+.history-popup-close {
+    background: none; border: none; font-size: 22px; color: #999; cursor: pointer;
+}
+.history-list { flex: 1; overflow-y: auto; padding: 8px; }
+.history-item {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+.history-item:hover { background: #f0f3ff; }
+.history-item.active { border-color: #667eea; background: #eef1ff; }
+.history-item-info { flex: 1; min-width: 0; }
+.history-item-title { font-size: 14px; color: #333; font-weight: 500; margin-bottom: 3px; }
+.history-item-preview { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item-time { font-size: 11px; color: #aaa; }
+.history-item-del {
+    background: none; border: none; color: #ccc; cursor: pointer; font-size: 18px;
+    padding: 4px 8px;
+}
+.history-item-del:hover { color: #ff5252; }
+.history-empty {
+    text-align: center; color: #999; padding: 40px 20px; font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="chat-header">
+    <button class="back-btn" onclick="goBack()">‹</button>
+    <div class="ai-avatar">🤖</div>
+    <div class="chat-header-info">
+        <div class="chat-header-title">小情 · AI 助手</div>
+        <div class="chat-header-sub">5 Agent 协作 · 情感共情 · 个性推荐</div>
+    </div>
+    <span class="session-tag" onclick="toggleHistory()" title="历史会话">📂 历史</span>
+    <span class="session-tag" onclick="clearSession()" title="开启新会话" style="margin-left:6px;">新会话</span>
+</div>
+
+<div class="chat-container" id="chatContainer">
+    <button class="scroll-bottom-btn" id="scrollBottomBtn" onclick="scrollToBottom(true)" title="滚到底">⬇</button>
+    <div class="welcome-card">
+        <div class="em">💭</div>
+        <h3>不知道看什么？和我聊聊天也可以呀~</h3>
+        <p>我可以陪你聊心事、推荐帖子、找搭子、答疑解惑</p>
+        <div class="quick-queries">
+            <span class="quick-q" onclick="sendQuick('想看表白墙')">💌 看表白</span>
+            <span class="quick-q" onclick="sendQuick('推荐点好吃的')">🍜 找美食</span>
+            <span class="quick-q" onclick="sendQuick('想找学习搭子一起复习')">📚 找学习搭子</span>
+            <span class="quick-q" onclick="sendQuick('有没有人一起约跑步')">🏃 约运动</span>
+            <span class="quick-q" onclick="sendQuick('看看有没有失物招领')">🔍 失物招领</span>
+            <span class="quick-q" onclick="sendQuick('最近心情不太好')">💙 心情低落</span>
+            <span class="quick-q" onclick="sendQuick('求一份产品实习简历')">🆘 求助一下</span>
+            <span class="quick-q" onclick="sendQuick('随便推荐点帖子')">✨ 随便看看</span>
+        </div>
+    </div>
+</div>
+
+<div class="input-area">
+    <input type="text" class="chat-input" id="chatInput" placeholder="说点什么吧~" onkeypress="handleKey(event)">
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+</div>
+
+<!-- 历史会话 popup -->
+<div class="history-popup-mask" id="historyMask" onclick="if(event.target===this)toggleHistory()">
+    <div class="history-popup">
+        <div class="history-popup-header">
+            <span>📂 历史会话</span>
+            <button class="history-popup-close" onclick="toggleHistory()">×</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8001";
+const STORE_KEY = "ai_chat_sessions_v2";      // [{id,title,preview,createdAt,updatedAt,html}]
+const CURRENT_KEY = "ai_chat_current_v2";
+const MAX_SESSIONS = 10;
+
+let sessionId = null;
+let isLoading = false;     // 防止切换 session 时 loadHistory 串台
+
+const container = document.getElementById("chatContainer");
+const input = document.getElementById("chatInput");
+const sendBtn = document.getElementById("sendBtn");
+
+/* ---------- localStorage 工具 ---------- */
+function loadSessions() {
+    try {
+        const arr = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+}
+function saveSessions(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+function getSession(id) {
+    return loadSessions().find(s => s.id === id);
+}
+function newSessionId() {
+    return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+}
+function welcomeHTML() {
+    return `<div class="welcome-card">
+        <div class="em">💭</div>
+        <h3>不知道看什么？和我聊聊天也可以呀~</h3>
+        <p>我可以陪你聊心事、推荐帖子、找搭子、答疑解惑</p>
+        <div class="quick-queries">
+            <span class="quick-q" onclick="sendQuick('想找学习搭子一起复习')">📚 找学习搭子</span>
+            <span class="quick-q" onclick="sendQuick('推荐点好吃的')">🍜 推荐美食</span>
+            <span class="quick-q" onclick="sendQuick('最近心情不太好')">💙 心情低落</span>
+            <span class="quick-q" onclick="sendQuick('随便推荐点帖子')">✨ 随便看看</span>
+        </div>
+    </div>`;
+}
+function scrollBtnHTML() {
+    return `<button class="scroll-bottom-btn" id="scrollBottomBtn" onclick="scrollToBottom(true)" title="滚到底">⬇</button>`;
+}
+
+/* ---------- 核心：保存/恢复 container 内容 ---------- */
+// 从 container 提取"可恢复的 html"（去掉 scroll-bottom-btn）
+function serializeContainer() {
+    return container.innerHTML.replace(/<button[^>]*id="scrollBottomBtn"[^>]*>[\s\S]*?<\/button>/g, "");
+}
+function restoreContainer(html) {
+    // 始终先放回滚到底按钮 + 用户内容
+    container.innerHTML = scrollBtnHTML() + (html || welcomeHTML());
+    scrollToBottom(false);
+}
+
+// 从当前 container 提取首条 user 消息作为标题/预览
+function deriveTitleAndPreview() {
+    const userBubbles = container.querySelectorAll(".message.user .bubble");
+    const firstUser = userBubbles[0] ? userBubbles[0].textContent.trim() : "";
+    const lastUser = userBubbles[userBubbles.length - 1] ? userBubbles[userBubbles.length - 1].textContent.trim() : "";
+    const aiBubbles = container.querySelectorAll(".message.assistant .bubble");
+    const lastAi = aiBubbles[aiBubbles.length - 1] ? aiBubbles[aiBubbles.length - 1].textContent.trim() : "";
+    const preview = (lastUser || lastAi || firstUser || "").slice(0, 40);
+    return { title: firstUser ? firstUser.slice(0, 20) : "新会话", preview };
+}
+function hasMessages() {
+    return container.querySelectorAll(".message").length > 0;
+}
+
+/* 保存当前 session 到 localStorage */
+function saveCurrentSession() {
+    if (!sessionId) return;
+    const arr = loadSessions();
+    const idx = arr.findIndex(s => s.id === sessionId);
+    const meta = deriveTitleAndPreview();
+    const html = serializeContainer();
+    const record = {
+        id: sessionId,
+        title: meta.title,
+        preview: meta.preview,
+        html: html,
+        createdAt: idx >= 0 ? arr[idx].createdAt : Date.now(),
+        updatedAt: Date.now(),
+    };
+    if (idx >= 0) arr[idx] = record; else arr.push(record);
+    // 限制数量
+    if (arr.length > MAX_SESSIONS) arr.sort((a, b) => b.updatedAt - a.updatedAt).splice(MAX_SESSIONS);
+    saveSessions(arr);
+}
+
+/* 切换到指定 session */
+function switchToSession(id) {
+    if (!id || id === sessionId) {
+        toggleHistory(true);
+        return;
+    }
+    // 1. 保存当前
+    saveCurrentSession();
+    // 2. 找目标
+    const target = getSession(id);
+    if (!target) {
+        // 目标不存在（被删了），保留在新 session
+        return;
+    }
+    sessionId = id;
+    localStorage.setItem(CURRENT_KEY, sessionId);
+    // 3. 渲染目标内容
+    restoreContainer(target.html);
+    toggleHistory(true);
+    showToast("已切换到「" + (target.title || "新会话") + "」");
+}
+
+/* 删除指定 session */
+function deleteSession(id, e) {
+    if (e) e.stopPropagation();
+    const arr = loadSessions();
+    const filtered = arr.filter(s => s.id !== id);
+    saveSessions(filtered);
+    // 如果删的是当前，切换到最新的或新建空
+    if (id === sessionId) {
+        if (filtered.length > 0) {
+            const last = filtered.sort((a, b) => b.updatedAt - a.updatedAt)[0];
+            switchToSession(last.id);
+        } else {
+            clearSession(false);
+        }
+    }
+    renderHistoryList();
+}
+
+/* ---------- 初始化 ---------- */
+function initSession() {
+    const cur = localStorage.getItem(CURRENT_KEY);
+    const arr = loadSessions();
+    if (cur && arr.find(s => s.id === cur)) {
+        sessionId = cur;
+        const target = arr.find(s => s.id === cur);
+        restoreContainer(target.html);
+    } else {
+        // 全新 session
+        sessionId = newSessionId();
+        const record = {
+            id: sessionId,
+            title: "新会话",
+            preview: "",
+            html: welcomeHTML(),
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+        };
+        arr.push(record);
+        saveSessions(arr);
+        localStorage.setItem(CURRENT_KEY, sessionId);
+        restoreContainer(welcomeHTML());
+    }
+}
+// 立即初始化（在 loadHistory 之前），保证任何 fetch 回调都能用 container
+initSession();
+
+function goBack() { history.length > 1 ? history.back() : (window.location.href = "/"); }
+function handleKey(e) { if (e.key === "Enter") sendMessage(); }
+
+/* 新会话：保存当前，开新页 */
+function clearSession(skipConfirm) {
+    if (!skipConfirm && !confirm("开始新会话？当前对话将自动保存到「历史会话」中。")) return;
+    // 1. 保存当前（如果有任何消息或已有内容）
+    if (hasMessages() || sessionId) {
+        saveCurrentSession();
+    }
+    // 2. 通知后端清空旧 session（fire and forget）
+    const oldId = sessionId;
+    if (oldId) {
+        fetch(`${API_BASE}/v1/chat/clear?session_id=${oldId}`, {method: "POST"}).catch(() => {});
+    }
+    // 3. 创建新 session
+    sessionId = newSessionId();
+    localStorage.setItem(CURRENT_KEY, sessionId);
+    // 4. 入库
+    const arr = loadSessions();
+    arr.push({
+        id: sessionId,
+        title: "新会话",
+        preview: "",
+        html: welcomeHTML(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+    });
+    saveSessions(arr);
+    // 5. 渲染空 welcome-card
+    restoreContainer(welcomeHTML());
+    if (!skipConfirm) showToast("新会话已开启 ✨");
+}
+
+function sendQuick(text) { input.value = text; sendMessage(); }
+
+// 跳到首页 + 打开对应帖子详情（通过 localStorage 通知 index.html）
+function openPost(id) {
+    try { localStorage.setItem("open_post_id", id); } catch (e) {}
+    window.location.href = "/index.html";
+}
+
+function showToast(msg) {
+    const t = document.createElement("div");
+    t.textContent = msg;
+    t.style.cssText = "position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:white;padding:10px 20px;border-radius:20px;z-index:9999;font-size:13px;";
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1800);
+}
+
+/* ---------- 历史 popup ---------- */
+function toggleHistory(forceClose) {
+    const mask = document.getElementById("historyMask");
+    if (forceClose === true) { mask.classList.remove("show"); return; }
+    if (mask.classList.contains("show")) { mask.classList.remove("show"); return; }
+    renderHistoryList();
+    mask.classList.add("show");
+}
+function renderHistoryList() {
+    const list = document.getElementById("historyList");
+    const arr = loadSessions().sort((a, b) => b.updatedAt - a.updatedAt);
+    if (arr.length === 0) {
+        list.innerHTML = `<div class="history-empty">暂无历史会话<br><br>点右上「新会话」开始一段新聊天吧~</div>`;
+        return;
+    }
+    list.innerHTML = arr.map(s => {
+        const active = s.id === sessionId ? "active" : "";
+        const time = new Date(s.updatedAt).toLocaleString("zh-CN", {month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"});
+        return `<div class="history-item ${active}" onclick="switchToSession('${s.id}')">
+            <div class="history-item-info">
+                <div class="history-item-title">${escapeHtml(s.title || "新会话")}${s.id === sessionId ? ' <span style="color:#667eea;font-size:11px;">●当前</span>' : ''}</div>
+                <div class="history-item-preview">${escapeHtml(s.preview || "（空会话）")}</div>
+                <div class="history-item-time">${time}</div>
+            </div>
+            <button class="history-item-del" onclick="deleteSession('${s.id}', event)" title="删除">×</button>
+        </div>`;
+    }).join("");
+}
+
+function appendUserMessage(text) {
+    const div = document.createElement("div");
+    div.className = "message user";
+    div.innerHTML = `
+        <div class="avatar">我</div>
+        <div>
+            <div class="bubble">${escapeHtml(text)}</div>
+            <div class="meta">${formatTime()}</div>
+        </div>`;
+    container.appendChild(div);
+    scrollToBottom();
+}
+
+function appendAIMessage(reply, workers) {
+    const div = document.createElement("div");
+    div.className = "message assistant";
+    const emoji = reply.emotion_emoji || "😊";
+    let recCards = "";
+    if (reply.recommended_posts && reply.recommended_posts.length > 0) {
+        recCards = '<div class="recommend-cards">' +
+            reply.recommended_posts.map(p => `
+                <div class="rec-card" onclick="alert('${escapeAttr(p.id)}：${escapeAttr(p.content.slice(0, 60))}')">
+                    <div>${escapeHtml(p.content)}</div>
+                    <div class="author">${escapeHtml(p.author || '匿名')} · ❤️ ${p.like_count || 0}</div>
+                    <div class="reason">💡 ${escapeHtml(p.reason || '')}</div>
+                </div>
+            `).join("") + '</div>';
+    }
+    let sugs = "";
+    if (reply.suggestions && reply.suggestions.length > 0) {
+        sugs = '<div class="suggestions">' +
+            reply.suggestions.map(s => `<span class="sug-chip" onclick="sendQuick('${escapeAttr(s)}')">${escapeHtml(s)}</span>`).join("") +
+            '</div>';
+    }
+    let workerTags = "";
+    if (workers && workers.length > 0) {
+        const tagMap = {
+            "content_moderator": "🛡审核",
+            "sentiment_analyzer": "💗情感",
+            "intent_parser": "🎯意图",
+            "semantic_searcher": "🔍检索",
+            "recommendation_engine": "⭐推荐",
+            "response_composer": "✍️组织"
+        };
+        workerTags = '<div class="worker-tags">' + workers.map(w => `<span class="worker-tag">${tagMap[w] || w}</span>`).join("") + '</div>';
+    }
+    div.innerHTML = `
+        <div class="avatar">🤖</div>
+        <div>
+            <div class="bubble"><span class="em-emoji">${emoji}</span>${escapeHtml(reply.text).replace(/\n/g, '<br>')}</div>
+            ${recCards}
+            ${sugs}
+            <div class="meta">${formatTime()}</div>
+            ${workerTags}
+        </div>`;
+    container.appendChild(div);
+    scrollToBottom();
+}
+
+function appendThinking() {
+    const div = document.createElement("div");
+    div.className = "thinking";
+    div.id = "thinkingIndicator";
+    div.innerHTML = `
+        <div class="avatar">🤖</div>
+        <div class="thinking-dots"><span></span><span></span><span></span></div>`;
+    container.appendChild(div);
+    scrollToBottom();
+}
+function removeThinking() {
+    const t = document.getElementById("thinkingIndicator");
+    if (t) t.remove();
+}
+
+function scrollToBottom(force = false) {
+    // 如果用户正在看历史消息，AI 回复时不强制滚到底
+    const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 120;
+    if (!force && !nearBottom) {
+        showScrollBtn();
+        return;
+    }
+    // 使用 requestAnimationFrame 避免 DOM 未完成布局
+    requestAnimationFrame(() => {
+        container.scrollTo({top: container.scrollHeight, behavior: "smooth"});
+        setTimeout(() => {
+            // 兜底：smooth 在部分浏览器不可靠时直接跳
+            if (container.scrollHeight - container.scrollTop - container.clientHeight > 50) {
+                container.scrollTop = container.scrollHeight;
+            }
+            hideScrollBtn();
+        }, 350);
+    });
+}
+
+function showScrollBtn() {
+    const b = document.getElementById("scrollBottomBtn");
+    if (b) b.classList.add("show");
+}
+function hideScrollBtn() {
+    const b = document.getElementById("scrollBottomBtn");
+    if (b) b.classList.remove("show");
+}
+
+// 监听滚动，靠近底部时自动隐藏按钮
+container.addEventListener("scroll", () => {
+    const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+    if (nearBottom) hideScrollBtn();
+    else showScrollBtn();
+});
+
+// 监听键盘弹起（iOS Safari 视野变化）重新滚到底
+window.addEventListener("resize", () => scrollToBottom(true));
+function formatTime() { return new Date().toLocaleTimeString("zh-CN", {hour: "2-digit", minute: "2-digit"}); }
+function escapeHtml(s) { if (!s) return ""; return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
+
+async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    sendBtn.disabled = true;
+    appendUserMessage(text);
+    input.value = "";
+    appendThinking();
+
+    try {
+        const r = await fetch(`${API_BASE}/v1/chat/send`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({user_id: "demo_user", message: text, session_id: sessionId})
+        });
+        const d = await r.json();
+        removeThinking();
+        if (d.status === "rejected") {
+            appendAIMessage({text: d.error_message || "消息未能通过审核，换个方式说吧~", emotion_emoji: "🚫", suggestions: [], recommended_posts: []}, ["content_moderator"]);
+        } else if (d.status === "success" && d.reply) {
+            appendAIMessage(d.reply, d.workers_used);
+        } else {
+            appendAIMessage({text: "出错了，请稍后再试~", emotion_emoji: "😢", suggestions: [], recommended_posts: []}, []);
+        }
+    } catch (e) {
+        removeThinking();
+        appendAIMessage({text: "网络异常，请检查后端服务是否运行", emotion_emoji: "📡", suggestions: [], recommended_posts: []}, []);
+    } finally {
+        sendBtn.disabled = false;
+        // 同步保存到 localStorage（保证刷新不丢）
+        if (hasMessages()) saveCurrentSession();
+    }
+}
+
+// 历史由 localStorage 管理（见 initSession()），不再从后端拉取以避免串台
+</script>
+</body>
+</html>

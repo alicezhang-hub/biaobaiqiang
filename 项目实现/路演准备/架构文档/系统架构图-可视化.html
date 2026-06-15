@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能校园表白墙 - 系统架构图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 45px;
+            scroll-margin-top: 20px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            font-size: 1.6em;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+            font-weight: 600;
+        }
+
+        .section h3 {
+            color: #34495e;
+            font-size: 1.3em;
+            margin: 25px 0 12px 0;
+            font-weight: 600;
+        }
+
+        .mermaid-container {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 25px;
+            margin: 18px 0;
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 3px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .warning-box {
+            background: #fff8e1;
+            border-left: 3px solid #FFA726;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 3px solid #66BB6A;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.88em;
+            color: #c7254e;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-size: 0.85em;
+        }
+
+        .toc {
+            background: #ecf0f1;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 35px;
+        }
+
+        .toc h3 {
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .toc ul {
+            list-style: none;
+            columns: 2;
+        }
+
+        .toc li {
+            padding: 7px 0;
+            border-bottom: 1px dashed #bdc3c7;
+        }
+
+        .toc a {
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .toc a:hover {
+            color: #1a5276;
+            text-decoration: underline;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 4px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .toc ul {
+                columns: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>智能校园表白墙</h1>
+            <p>系统架构图 · 可视化文档</p>
+            <p style="margin-top: 8px; font-size: 0.9em; opacity: 0.8;">生成时间：2026-06-01 | 用于路演展示</p>
+        </div>
+
+        <div class="content">
+            <!-- 目录导航 -->
+            <div class="toc">
+                <h3>📋 文档导航</h3>
+                <ul>
+                    <li><a href="#section1">1. 整体分层架构图</a></li>
+                    <li><a href="#section2">2. 部署架构</a></li>
+                    <li><a href="#section3">3. 模块依赖关系</a></li>
+                    <li><a href="#section4">4. 数据模型关系（ER图）</a></li>
+                    <li><a href="#section5">5. API接口分层</a></li>
+                    <li><a href="#section6">6. 技术栈说明</a></li>
+                    <li><a href="#section7">7. 关键设计决策</a></li>
+                </ul>
+            </div>
+
+            <!-- 图表1: 整体架构 -->
+            <div class="section" id="section1">
+                <h2>1. 整体分层架构</h2>
+                <div class="info-box">
+                    <strong>说明：</strong>展示系统从前端到存储的完整技术栈，共分为6层。数据流向清晰标注。
+                </div>
+                
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph TB
+    subgraph Frontend["前端层 Presentation Layer"]
+        UI["用户界面 HTML/CSS/JS"]
+        AI_BTN["AI悬浮按钮"]
+        MODAL["弹窗组件"]
+    end
+
+    subgraph Gateway["网关层 Gateway Layer"]
+        API_GW["API网关 FastAPI Router"]
+        CORS["CORS中间件"]
+        STATIC["静态文件服务"]
+    end
+
+    subgraph Business["业务逻辑层 Business Logic Layer"]
+        USER_MGR["用户管理模块"]
+        POST_MGR["帖子管理模块"]
+        LIKE_MGR["点赞管理模块"]
+        MSG_MGR["消息管理模块"]
+        AI_ENGINE["AI工作流引擎 H-I-J串链"]
+    end
+
+    subgraph DataAccess["数据访问层 Data Access Layer"]
+        ORM["SQLAlchemy ORM"]
+        SESSION["数据库会话管理"]
+    end
+
+    subgraph Storage["数据存储层 Data Storage Layer"]
+        DB[("SQLite数据库")]
+        DEMO_DATA["演示数据种子"]
+    end
+
+    subgraph External["外部服务 External Services"]
+        LLM_API["LLM API 可选接入"]
+    end
+
+    UI -->|"HTTP Request"| API_GW
+    AI_BTN -->|"触发AI"| AI_ENGINE
+    MODAL -->|"表单提交"| API_GW
+
+    API_GW --> CORS
+    API_GW --> STATIC
+    API_GW --> USER_MGR
+    API_GW --> POST_MGR
+    API_GW --> LIKE_MGR
+    API_GW --> MSG_MGR
+    API_GW --> AI_ENGINE
+
+    USER_MGR --> ORM
+    POST_MGR --> ORM
+    LIKE_MGR --> ORM
+    MSG_MGR --> ORM
+
+    ORM --> SESSION
+    SESSION --> DB
+
+    DEMO_DATA -->|"初始化"| DB
+
+    AI_ENGINE -->|"调用"| LLM_API
+    AI_ENGINE -->|"查询"| POST_MGR
+
+    classDef frontend fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
+    classDef gateway fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#000
+    classDef business fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
+    classDef data fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+    classDef storage fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#000
+    classDef external fill:#f5f5f5,stroke:#424242,stroke-width:2px,color:#000
+
+    class UI,AI_BTN,MODAL frontend
+    class API_GW,CORS,STATIC gateway
+    class USER_MGR,POST_MGR,LIKE_MGR,MSG_MGR,AI_ENGINE business
+    class ORM,SESSION data
+    class DB,DEMO_DATA storage
+    class LLM_API external
+</pre>
+                </div>
+
+                <h3>架构层次说明</h3>
+                <table>
+                    <tr>
+                        <th>层级</th>
+                        <th>职责</th>
+                        <th>技术选型</th>
+                    </tr>
+                    <tr>
+                        <td><strong>前端层</strong></td>
+                        <td>用户界面展示与交互</td>
+                        <td>原生 HTML/CSS/JS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>网关层</strong></td>
+                        <td>API路由、跨域、静态文件</td>
+                        <td>FastAPI + Uvicorn</td>
+                    </tr>
+                    <tr>
+                        <td><strong>业务逻辑层</strong></td>
+                        <td>核心业务处理、AI工作流</td>
+                        <td>Python + AIWorkflow引擎</td>
+                    </tr>
+                    <tr>
+                        <td><strong>数据访问层</strong></td>
+                        <td>ORM映射、数据库操作</td>
+                        <td>SQLAlchemy 2.0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>数据存储层</strong></td>
+                        <td>持久化数据存储</td>
+                        <td>SQLite（开发环境）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>外部服务</strong></td>
+                        <td>AI能力扩展</td>
+                        <td>LLM API（可选）</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 图表2: 部署架构 -->
+            <div class="section" id="section2">
+                <h2>2. 部署架构</h2>
+                <div class="info-box">
+                    <strong>说明：</strong>当前为单机开发环境部署方案，适合演示和原型阶段。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph LR
+    subgraph DevEnv["开发环境"]
+        DEV_BROWSER["浏览器 localhost:8000"]
+        DEV_SERVER["Uvicorn服务器 端口8000"]
+        DEV_DB[("SQLite biaobaiqiang.db")]
+    end
+
+    DEV_BROWSER -->|"HTTP请求"| DEV_SERVER
+    DEV_SERVER -->|"读写"| DEV_DB
+    DEV_SERVER -->|"静态文件"| DEV_BROWSER
+</pre>
+                </div>
+
+                <div class="success-box">
+                    ✅ <strong>优势：</strong>零配置启动，无需安装额外服务，适合路演现场演示
+                </div>
+                <div class="warning-box">
+                    ⚠️ <strong>注意：</strong>生产环境建议迁移至PostgreSQL + Nginx反向代理
+                </div>
+            </div>
+
+            <!-- 图表3: 模块依赖 -->
+            <div class="section" id="section3">
+                <h2>3. 模块依赖关系</h2>
+                <div class="info-box">
+                    <strong>说明：</strong>Python后端模块间的调用关系，体现清晰的分层设计。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph TD
+    MAIN["main.py 应用入口"] --> API["api.py 路由定义"]
+    MAIN --> DB["database.py 数据库连接"]
+    MAIN --> MODELS["models.py 数据模型"]
+
+    API --> SCHEMAS["schemas.py 数据验证"]
+    API --> WORKFLOW["workflow.py AI工作流"]
+    API --> TOOLS["tools.py 工具函数"]
+
+    WORKFLOW --> TOOLS
+    WORKFLOW --> LLM_CLIENT["LLM客户端"]
+
+    MODELS --> DB
+    SCHEMAS --> MODELS
+
+    INIT_DB["init_db.py"] --> DB
+    INIT_DB --> DEMO_DATA["demo_data.py 演示数据"]
+    DEMO_DATA --> MODELS
+</pre>
+                </div>
+
+                <h3>核心文件职责</h3>
+                <table>
+                    <tr>
+                        <th>文件</th>
+                        <th>行数（约）</th>
+                        <th>核心职责</th>
+                    </tr>
+                    <tr>
+                        <td><code>main.py</code></td>
+                        <td>~60行</td>
+                        <td>FastAPI应用创建、路由注册、中间件配置</td>
+                    </tr>
+                    <tr>
+                        <td><code>api.py</code></td>
+                        <td>~300行</td>
+                        <td>所有RESTful接口定义、业务逻辑实现</td>
+                    </tr>
+                    <tr>
+                        <td><code>workflow.py</code></td>
+                        <td>~200行</td>
+                        <td>H→I→J AI工作流引擎核心代码</td>
+                    </tr>
+                    <tr>
+                        <td><code>schemas.py</code></td>
+                        <td>~120行</td>
+                        <td>Pydantic数据模型定义与验证规则</td>
+                    </tr>
+                    <tr>
+                        <td><code>models.py</code></td>
+                        <td>~80行</td>
+                        <td>SQLAlchemy ORM模型（User/Post/Like/Message）</td>
+                    </tr>
+                    <tr>
+                        <td><code>database.py</code></td>
+                        <td>~30行</td>
+                        <td>数据库连接引擎与会话管理</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 图表4: ER图 -->
+            <div class="section" id="section4">
+                <h2>4. 数据模型关系（ER图）</h2>
+                <div class="info-box">
+                    <strong>说明：</strong>数据库实体关系图，展示用户、帖子、点赞、消息之间的关联。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+erDiagram
+    User ||--o{ Post : "发布"
+    User ||--o{ Like : "点赞"
+    User ||--o{ Message : "发送"
+    Post ||--o{ Like : "收到"
+
+    User {
+        string id PK
+        string openid
+        string nickname
+        string avatar
+        int gender
+        string bio
+        string college
+        string grade
+        bool is_blocked
+        datetime created_at
+    }
+
+    Post {
+        string id PK
+        string author_id FK
+        text content
+        string type
+        json media_urls
+        json tags
+        bool is_anonymous
+        int like_count
+        int status
+        datetime created_at
+    }
+
+    Like {
+        string id PK
+        string user_id FK
+        string post_id FK
+        datetime created_at
+    }
+
+    Message {
+        string id PK
+        string sender_id FK
+        string receiver_id FK
+        text content
+        datetime created_at
+    }
+</pre>
+                </div>
+
+                <h3>关键字段说明</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>User.id</strong>: UUID格式主键</li>
+                    <li><strong>Post.type</strong>: 枚举值 [confession | share | activity | lost | help]</li>
+                    <li><strong>Post.status</strong>: 0=草稿, 1=已发布, 2=已删除</li>
+                    <li><strong>Like</strong>: 联合唯一约束 (user_id, post_id) 防止重复点赞</li>
+                </ul>
+            </div>
+
+            <!-- 图表5: API分层 -->
+            <div class="section" id="section5">
+                <h2>5. API接口分层</h2>
+                <div class="info-box">
+                    <strong>说明：</strong>所有RESTful API按功能模块分组，统一挂载在 <code>/v1</code> 前缀下。
+                </div>
+
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph TB
+    subgraph UserModule["/v1 用户模块"]
+        LOGIN["POST /user/login"]
+        GET_USER["GET /user/info"]
+        UPDATE_USER["PUT /user/info"]
+    end
+
+    subgraph PostModule["/v1 帖子模块"]
+        GET_POSTS["GET /posts"]
+        CREATE_POST["POST /posts"]
+        GET_POST["GET /posts/{id}"]
+        LIKE_POST["POST /posts/{id}/like"]
+        UNLIKE["DELETE /posts/{id}/like"]
+        COMMENT["POST /posts/{id}/comments"]
+    end
+
+    subgraph MsgModule["/v1 消息模块"]
+        SEND_MSG["POST /messages"]
+        GET_MSG["GET /messages/{chat_id}"]
+    end
+
+    subgraph AIModule["/v1 AI模块"]
+        AI_WORKFLOW["GET /ai/workflow"]
+    end
+
+    LOGIN --> AUTH["认证鉴权"]
+    CREATE_POST --> AUTH
+    LIKE_POST --> AUTH
+    UNLIKE --> AUTH
+    COMMENT --> AUTH
+    SEND_MSG --> AUTH
+</pre>
+                </div>
+
+                <h3>接口统计</h3>
+                <table>
+                    <tr>
+                        <th>模块</th>
+                        <th>接口数量</th>
+                        <th>需要认证</th>
+                        <th>主要功能</th>
+                    </tr>
+                    <tr>
+                        <td>用户模块</td>
+                        <td>3个</td>
+                        <td>1个</td>
+                        <td>登录、信息查询/更新</td>
+                    </tr>
+                    <tr>
+                        <td>帖子模块</td>
+                        <td>7个</td>
+                        <td>5个</td>
+                        <td>CRUD、点赞、评论</td>
+                    </tr>
+                    <tr>
+                        <td>消息模块</td>
+                        <td>2个</td>
+                        <td>1个</td>
+                        <td>发送/获取私聊消息</td>
+                    </tr>
+                    <tr>
+                        <td>AI模块</td>
+                        <td>1个</td>
+                        <td>0个</td>
+                        <td>智能查询工作流</td>
+                    </tr>
+                    <tr style="background: #e3f2fd; font-weight: bold;">
+                        <td>总计</td>
+                        <td><strong>13个</strong></td>
+                        <td><strong>7个</strong></td>
+                        <td>-</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 技术栈总结 -->
+            <div class="section" id="section6">
+                <h2>6. 技术栈详细说明</h2>
+                
+                <h3>前端技术栈</h3>
+                <table>
+                    <tr>
+                        <th>技术</th>
+                        <th>用途</th>
+                        <th>特点</th>
+                    </tr>
+                    <tr>
+                        <td>HTML5</td>
+                        <td>页面结构</td>
+                        <td>语义化标签</td>
+                    </tr>
+                    <tr>
+                        <td>CSS3</td>
+                        <td>样式设计</td>
+                        <td>Flexbox/Grid布局、响应式、CSS变量</td>
+                    </tr>
+                    <tr>
+                        <td>原生JavaScript</td>
+                        <td>交互逻辑</td>
+                        <td>Fetch API、DOM操作、事件处理</td>
+                    </tr>
+                </table>
+
+                <h3>后端技术栈</h3>
+                <table>
+                    <tr>
+                        <th>技术</th>
+                        <th>版本</th>
+                        <th>用途</th>
+                    </tr>
+                    <tr>
+                        <td>Python</td>
+                        <td>3.14+</td>
+                        <td>运行环境</td>
+                    </tr>
+                    <tr>
+                        <td>FastAPI</td>
+                        <td>0.136+</td>
+                        <td>Web框架（高性能、自动文档）</td>
+                    </tr>
+                    <tr>
+                        <td>Uvicorn</td>
+                        <td>最新版</td>
+                        <td>ASGI服务器</td>
+                    </tr>
+                    <tr>
+                        <td>SQLAlchemy</td>
+                        <td>2.0+</td>
+                        <td>ORM框架（类型安全）</td>
+                    </tr>
+                    <tr>
+                        <td>Pydantic</td>
+                        <td>2.x</td>
+                        <td>数据验证与序列化</td>
+                    </tr>
+                    <tr>
+                        <td>SQLite</td>
+                        <td>内置</td>
+                        <td>轻量级数据库</td>
+                    </tr>
+                </table>
+
+                <h3>AI工作流引擎</h3>
+                <div class="mermaid-container">
+<pre class="mermaid">
+graph LR
+    H["H节点 Understand"] --> I["I节点 Generate"]
+    I --> J["J节点 Optimize"]
+    
+    H -->|"理解意图"| INTENT["结构化Intent对象"]
+    I -->|"生成计划"| CODE["执行代码或响应"]
+    J -->|"优化输出"| RESULT["最终结果"]
+    
+    style H fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+    style I fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+    style J fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+</pre>
+                </div>
+            </div>
+
+            <!-- 设计决策 -->
+            <div class="section" id="section7">
+                <h2>7. 关键设计决策</h2>
+
+                <h3>✅ 决策1: 分层架构</h3>
+                <div class="success-box">
+                    <strong>优势：</strong>职责清晰，易于维护和测试<br>
+                    <strong>代价：</strong>增加复杂度，小型项目可能过度设计
+                </div>
+
+                <h3>✅ 决策2: ORM抽象</h3>
+                <div class="success-box">
+                    <strong>优势：</strong>类型安全，数据库无关，迁移方便<br>
+                    <strong>代价：</strong>性能有轻微损耗，学习成本
+                </div>
+
+                <h3>✅ 决策3: AI工作流分离</h3>
+                <div class="success-box">
+                    <strong>优势：</strong>解耦AI逻辑，可替换LLM提供商<br>
+                    <strong>代价：</strong>增加抽象层，调试复杂度提升
+                </div>
+
+                <h3>✅ 决策4: Schema验证</h3>
+                <div class="success-box">
+                    <strong>优势：</strong>输入安全，自动文档生成<br>
+                    <strong>代价：</strong>需维护两套模型（ORM + Pydantic）
+                </div>
+            </div>
+
+            <!-- 页脚 -->
+            <div style="text-align: center; margin-top: 40px; padding: 25px; background: #f9f9f9; border-radius: 6px; border-top: 2px solid #e0e0e0;">
+                <h3 style="color: #2c3e50;">📖 使用说明</h3>
+                <p style="color: #555; line-height: 1.8;">此HTML文件可在任何现代浏览器中直接打开查看所有Mermaid图表。</p>
+                <p style="color: #555; line-height: 1.8;">所有图表已自动渲染，无需安装额外插件。</p>
+                <p style="color: #999; margin-top: 12px; font-size: 0.9em;">
+                    生成时间：2026-06-01 | 项目：智能校园表白墙 | 版本：v1.0
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            },
+            er: {
+                useMaxWidth: true
+            }
+        });
+    </script>
+</body>
+</html>

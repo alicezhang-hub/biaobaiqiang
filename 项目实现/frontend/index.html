@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智能校园表白墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 响应式容器 - 居中对齐 */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: white;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        .nav-header {
+            padding: 18px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+        }
+
+        .nav-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Tab容器 - 居中显示 */
+        .tab-container {
+            position: relative;
+            background: white;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tab-scroll-indicator {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(to right, transparent, white);
+            pointer-events: none;
+            z-index: 10;
+            display: none;
+        }
+
+        .tab-bar {
+            display: flex;
+            background: white;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #667eea #f0f0f0;
+            -ms-overflow-style: auto;
+            scroll-behavior: smooth;
+            justify-content: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .tab-bar::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        .tab-bar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .tab-item {
+            flex-shrink: 0;
+            padding: 14px 24px;
+            font-size: 15px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .tab-item.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        /* 主内容区域 - 居中 */
+        .main-content {
+            padding-top: 110px;
+            padding-bottom: 90px;
+            min-height: calc(100vh - 200px);
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 帖子网格布局 - 居中显示 */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* 帖子卡片 */
+        .post-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            animation: fadeInUp 0.4s ease;
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+            border-color: #667eea20;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+
+        .author-info {
+            flex: 1;
+        }
+
+        .author-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .post-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .post-type-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .type-share { background: #e3f2fd; color: #1976d2; }
+        .type-confession { background: #fce4ec; color: #c2185b; }
+        .type-activity { background: #f3e5f5; color: #7b1fa2; }
+        .type-lost { background: #fff3e0; color: #ef6c00; }
+        .type-rant { background: #fce4ec; color: #d32f2f; }
+
+        .post-images {
+            margin-bottom: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: grid;
+            gap: 4px;
+        }
+
+        .post-images:has(> img:first-child:nth-last-child(1)) {
+            grid-template-columns: 1fr;
+        }
+
+        .post-images:has(> img:first-child:nth-last-child(2)),
+        .post-images:has(> img:first-child:nth-last-child(3)) {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .post-images:has(> img:first-child:nth-last-child(4)),
+        .post-images:has(> img:first-child:nth-last-child(5)),
+        .post-images:has(> img:first-child:nth-last-child(6)),
+        .post-images:has(> img:first-child:nth-last-child(7)),
+        .post-images:has(> img:first-child:nth-last-child(8)),
+        .post-images:has(> img:first-child:nth-last-child(9)) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .post-image:hover {
+            transform: scale(1.02);
+        }
+
+        .post-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 12px;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            padding: 3px 10px;
+            background: #f0f0ff;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #667eea;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: #999;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 18px;
+        }
+
+        .action-btn:hover,
+        .action-btn:active {
+            color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .action-btn.liked {
+            color: #e91e63;
+        }
+
+        .action-btn.delete-post-btn {
+            color: #ccc;
+        }
+
+        .action-btn.delete-post-btn:hover {
+            color: #f44336;
+            background: #ffebee;
+        }
+
+        .action-btn.liked {
+            color: #e91e63;
+        }
+
+        /* 评论弹窗 */
+        .comment-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .comment-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .comment-modal {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            border-radius: 20px 20px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .comment-modal-overlay.show .comment-modal {
+            transform: translateY(0);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .comment-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .comment-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            min-height: 200px;
+            max-height: 400px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .comment-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 4px;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .comment-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .comment-input-area textarea {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            resize: none;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .comment-input-area textarea:focus {
+            border-color: #667eea;
+        }
+
+        .submit-comment-btn {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .submit-comment-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-comment-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 帖子详情页 */
+        .post-detail-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .post-detail-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .post-detail-container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            max-height: 900px;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .post-detail-overlay.show .post-detail-container {
+            transform: scale(1);
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .detail-close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .detail-close-btn:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            text-align: center;
+        }
+
+        .detail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .detail-post-info {
+            margin-bottom: 30px;
+        }
+
+        .detail-post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .detail-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .detail-author-info {
+            flex: 1;
+        }
+
+        .detail-author-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .detail-post-time {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .detail-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .type-share { background: #e3f2fd; color: #1976d2; }
+        .type-confession { background: #fce4ec; color: #c2185b; }
+        .type-activity { background: #e8f5e9; color: #388e3c; }
+        .type-lost { background: #fff3e0; color: #f57c00; }
+        .type-rant { background: #fbe9e7; color: #d84315; }
+
+        .detail-post-content {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 16px;
+            word-wrap: break-word;
+        }
+
+        .detail-images {
+            margin-bottom: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .detail-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .detail-tag {
+            background: #f0f0ff;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-action-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .detail-action-item:hover {
+            color: #667eea;
+        }
+
+        .detail-action-item.liked {
+            color: #e91e63;
+        }
+
+        .detail-action-item.delete-btn {
+            color: #999;
+            margin-left: auto;
+        }
+
+        .detail-action-item.delete-btn:hover {
+            color: #f44336;
+        }
+
+        .detail-comments-section {
+            margin-top: 24px;
+        }
+
+        .detail-comments-header {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .detail-comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .detail-comment-item {
+            display: flex;
+            gap: 12px;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .detail-comment-content {
+            flex: 1;
+        }
+
+        .detail-comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .detail-comment-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 4px;
+        }
+
+        .detail-comment-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .no-comments-text {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .detail-input-area {
+            padding: 16px 20px;
+            background: #fafafa;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .detail-input-area textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            resize: none;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+            max-height: 100px;
+        }
+
+        .detail-input-area textarea:focus {
+            border-color: #667eea;
+        }
+
+        .detail-send-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .detail-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .detail-send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 底部导航栏 - 居中 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0 15px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .bottom-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 8px 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 12px 16px;
+            color: #999;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .nav-item:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-text {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .publish-btn {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+            transition: all 0.3s ease;
+            margin-top: -30px;
+            border: 4px solid white;
+            position: relative;
+        }
+
+        .publish-btn:hover,
+        .publish-btn:active {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        /* AI助手悬浮按钮 - 避免遮挡 */
+        .ai-float-btn {
+            position: fixed;
+            right: 30px;
+            bottom: 120px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(118, 75, 162, 0.4);
+            z-index: 150;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 20px rgba(118, 75, 162, 0.4); }
+            50% { box-shadow: 0 4px 30px rgba(118, 75, 162, 0.6); }
+            100% { box-shadow: 0 4px 20px rgba(118, 75, 162, 0.4); }
+        }
+
+        .ai-float-btn:hover,
+        .ai-float-btn:active {
+            transform: scale(1.1);
+        }
+
+        /* AI助手悬浮窗 */
+        .ai-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .ai-modal-overlay.show {
+            display: block;
+        }
+
+        .ai-modal {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            z-index: 201;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-modal.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .ai-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .ai-modal-title {
+            font-size: 17px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-close-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .quick-queries {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .quick-query {
+            padding: 8px 14px;
+            background: #f0f0ff;
+            border: 1px solid #e0e0ff;
+            border-radius: 18px;
+            font-size: 13px;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-query:active {
+            background: #667eea;
+            color: white;
+        }
+
+        .ai-input-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: 14px 50px 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .ai-input:focus {
+            border-color: #764ba2;
+        }
+
+        .ai-send-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .ai-result {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .workflow-step {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .step-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .step-content {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* 发帖弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: block;
+        }
+
+        .modal {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            z-index: 301;
+            transition: transform 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            opacity: 0.95;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state::before {
+            content: "📭";
+            font-size: 64px;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-top: 10px;
+            color: #aaa;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* 响应式设计 - 居中优化 */
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+
+            .nav-header h1 {
+                font-size: 22px;
+            }
+
+            .tab-item {
+                padding: 16px 28px;
+                font-size: 16px;
+            }
+
+            /* 帖子网格 - 自适应多列布局 */
+            .posts-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 24px;
+                padding: 30px;
+                max-width: 1000px;
+            }
+
+            .main-content {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+
+            .bottom-nav-inner {
+                max-width: 550px;
+            }
+
+            .publish-btn {
+                width: 62px;
+                height: 62px;
+                font-size: 32px;
+            }
+
+            .nav-icon {
+                font-size: 26px;
+            }
+        }
+
+        /* 大屏幕（≥1200px）*/
+        @media (min-width: 1200px) {
+            .container,
+            .tab-bar,
+            .posts-grid {
+                max-width: 1100px;
+            }
+
+            .posts-grid {
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 28px;
+            }
+        }
+
+        /* 移动端适配（<768px）- 居中单列 */
+        @media (max-width: 767px) {
+            .posts-grid {
+                grid-template-columns: 1fr;
+                padding: 12px;
+                gap: 15px;
+            }
+
+            .tab-bar {
+                justify-content: flex-start;
+            }
+
+            .tab-scroll-indicator {
+                display: block;
+            }
+
+            .bottom-nav-inner {
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            /* AI按钮移动端位置调整 */
+            .ai-float-btn {
+                right: 20px;
+                bottom: 110px;
+                width: 56px;
+                height: 56px;
+                font-size: 26px;
+            }
+        }
+
+        /* 媒体上传样式 */
+        .media-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .media-upload-area:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .media-upload-area input[type="file"] {
+            display: none;
+        }
+
+        .media-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .media-preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .media-preview-item img,
+        .media-preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-preview-item .remove-media {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .upload-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .camera-preview {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .camera-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .camera-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .camera-btn.cancel {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        /* AI悬浮入口 */
+        .ai-float-btn {
+            position: fixed;
+            bottom: 120px;      /* 往上挪 30px，远离 tab bar */
+            right: 22px;
+            z-index: 95;        /* 低于 tab bar (z-index:100) */
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .ai-float-btn:hover { transform: translateY(-2px); }
+        .ai-float-emoji {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(102,126,234,0.45);
+            animation: floatPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes floatPulse {
+            0%, 100% { box-shadow: 0 6px 20px rgba(102,126,234,0.45); }
+            50% { box-shadow: 0 6px 28px rgba(102,126,234,0.7); }
+        }
+        /* 气泡：绝对定位在 AI 圆球的右上角 */
+        .ai-float-bubble {
+            position: absolute;
+            right: 0;
+            bottom: 60px;           /* 浮在 AI 圆球上方 */
+            background: white;
+            color: #555;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            max-width: 240px;       /* 加大一点 */
+            min-width: 140px;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(6px) scale(0.92);
+            transform-origin: right bottom;  /* 从右下展开 */
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        /* 气泡的小三角：从气泡底部朝下指向 AI 圆球（位于右侧） */
+        .ai-float-bubble::after {
+            content: '';
+            position: absolute;
+            right: 18px; bottom: -7px;
+            width: 14px; height: 14px;
+            background: white;
+            transform: rotate(45deg);
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.06);
+        }
+        /* hover / focus 时显示气泡 */
+        .ai-float-btn:hover .ai-float-bubble,
+        .ai-float-btn:focus-within .ai-float-bubble {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        /* 移动端默认显示 */
+        @media (hover: none) {
+            .ai-float-bubble {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                pointer-events: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AI悬浮按钮 -->
+    <div class="ai-float-btn" onclick="openAIModal()">🤖</div>
+
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-header">
+            <h1>🍱 智能校园表白墙</h1>
+        </div>
+        <div class="tab-container">
+            <div class="tab-bar" id="tab-bar">
+                <div class="tab-item active" onclick="switchTab('all', this)">🏠 推荐</div>
+                <div class="tab-item" onclick="switchTab('share', this)">💬 分享</div>
+                <div class="tab-item" onclick="switchTab('confession', this)">❤️ 表白</div>
+                <div class="tab-item" onclick="switchTab('rant', this)">😤 吐槽</div>
+                <div class="tab-item" onclick="switchTab('activity', this)">🎯 活动</div>
+                <div class="tab-item" onclick="switchTab('lost', this)">🔍 寻物</div>
+            </div>
+            <div class="tab-scroll-indicator"></div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content container">
+        <div id="posts-list" class="posts-grid"></div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <div class="nav-item active" onclick="switchPage('home')">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">首页</span>
+            </div>
+            <div class="nav-item" onclick="openChatList()">
+                <span class="nav-icon">💬</span>
+                <span class="nav-text">消息</span>
+            </div>
+            <div class="publish-btn" onclick="openPublishModal()">✚</div>
+            <div class="nav-item" onclick="openUserCenter()">
+                <span class="nav-icon">👤</span>
+                <span class="nav-text">我的</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI助手弹窗 -->
+    <div class="ai-modal-overlay" id="ai-modal-overlay" onclick="closeAIModal()">
+        <div class="ai-modal" id="ai-modal" onclick="event.stopPropagation()">
+            <div class="ai-modal-header">
+                <div class="ai-modal-title">🤖 AI 智能助手</div>
+                <button class="ai-close-btn" onclick="closeAIModal()">×</button>
+            </div>
+            <div class="ai-body">
+                <div class="quick-queries">
+                    <span class="quick-query" onclick="sendQuery('帮我看看有没有好吃的食堂推荐')">🍜 食堂推荐</span>
+                    <span class="quick-query" onclick="sendQuery('有没有学习搭子一起自习')">📚 学习搭子</span>
+                    <span class="quick-query" onclick="sendQuery('看看有没有失物招领')">🔎 失物招领</span>
+                    <span class="quick-query" onclick="sendQuery('有没有运动搭子跑步')">🏃 运动约伴</span>
+                </div>
+                <div class="ai-input-container">
+                    <input type="text" class="ai-input" id="ai-input" placeholder="输入你的需求..." onkeypress="handleKeyPress(event)">
+                    <button class="ai-send-btn" onclick="sendQuery()">➤</button>
+                </div>
+                <div class="ai-result" id="ai-result">
+                    <div style="text-align: center; padding: 30px; color: #999;">
+                        💬 输入问题开始AI对话<br><br>
+                        <small>系统将自动执行：理解意图 → 生成代码 → 优化查询 → 返回结果</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发帖弹窗 -->
+    <div class="modal-overlay" id="publish-modal-overlay" onclick="closePublishModal()">
+        <div class="modal" id="publish-modal" onclick="event.stopPropagation()">
+            <div class="modal-title">发布新帖子</div>
+
+            <!-- 媒体上传区域 -->
+            <div class="form-group">
+                <label class="form-label">添加媒体内容</label>
+                <div class="upload-buttons">
+                    <label class="upload-btn" onclick="document.getElementById('image-input').click()">
+                        📷 选择图片
+                    </label>
+                    <label class="upload-btn" onclick="document.getElementById('video-input').click()">
+                        🎥 选择视频
+                    </label>
+                    <label class="upload-btn" onclick="openCamera()">
+                        📹 实时拍摄
+                    </label>
+                </div>
+                <input type="file" id="image-input" accept="image/*" multiple onchange="handleMediaUpload(this, 'image')" style="display:none;">
+                <input type="file" id="video-input" accept="video/*" onchange="handleMediaUpload(this, 'video')" style="display:none;">
+
+                <!-- 媒体预览 -->
+                <div class="media-preview" id="media-preview"></div>
+
+                <!-- 摄像头预览 -->
+                <div class="camera-preview" id="camera-preview" style="display:none;">
+                    <video id="camera-video" autoplay playsinline></video>
+                </div>
+                <div class="camera-controls" id="camera-controls" style="display:none;">
+                    <button class="camera-btn" onclick="capturePhoto()">📸 拍照</button>
+                    <button class="camera-btn cancel" onclick="closeCamera()">取消</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">帖子类型</label>
+                <select class="form-select" id="post-type-select">
+                    <option value="share">分享</option>
+                    <option value="confession">表白</option>
+                    <option value="rant">吐槽</option>
+                    <option value="activity">活动</option>
+                    <option value="lost">寻物</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">内容</label>
+                <textarea class="form-textarea" id="post-content-input" placeholder="说点什么..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">标签（用逗号分隔）</label>
+                <input type="text" class="form-input" id="post-tags-input" placeholder="例如：食堂,美食,推荐">
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="anonymous-checkbox"> 匿名发布
+                </label>
+            </div>
+            <button class="btn-primary" onclick="submitPost()">发布</button>
+        </div>
+    </div>
+
+    <!-- 悬浮AI入口 -->
+    <div class="ai-float-btn" onclick="openAIChat()" title="AI聊天">
+        <span class="ai-float-emoji">🤖</span>
+        <span class="ai-float-bubble">💭 不知道看什么？和我聊聊天也可以呀~</span>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="auth.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8001/v1';
+        let currentTab = 'all';
+        let postsData = [];
+        let allPostsData = [];
+        let isSearching = false;
+        let currentUser = null;
+        let currentCommentPostId = null;
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCurrentUser();
+            loadPosts();
+        });
+
+        // 加载当前用户（优先从本地登录态读取）
+        function loadCurrentUser() {
+            const a = (window.Auth && window.Auth.get) ? window.Auth.get() : null;
+            if (a && a.user && a.token && !window.Auth.isExpired(a)) {
+                currentUser = a.user;
+                console.log('当前用户:', currentUser);
+                return;
+            }
+            // 未登录时使用游客身份自动登入
+            fetch(`${API_BASE}/auth/guest`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.user && data.token) {
+                    if (window.Auth) window.Auth.set({ token: data.token, user: data.user, expires_at: data.expires_at, saved_at: Date.now() });
+                    currentUser = data.user;
+                    console.log('游客身份:', currentUser);
+                }
+            })
+            .catch((err) => {
+                console.warn('游客身份获取失败:', err);
+            });
+        }
+
+        // 加载帖子列表
+        async function loadPosts(keyword = '') {
+            try {
+                const url = keyword
+                    ? `${API_BASE}/posts?keyword=${encodeURIComponent(keyword)}`
+                    : `${API_BASE}/posts`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    postsData = data.data.list || [];
+                    allPostsData = [...postsData];
+                    isSearching = false;
+                    renderPosts(currentTab);
+                    // 帖子列表加载完后，处理"从 ai-chat 跳过来"的请求
+                    try {
+                        const pid = localStorage.getItem("open_post_id");
+                        if (pid) {
+                            localStorage.removeItem("open_post_id");
+                            const found = postsData.find(p => p.id === pid);
+                            if (found) {
+                                openPostDetail(pid);
+                            } else {
+                                // 列表里没找到（被刷掉了）→ 单独拉一次
+                                fetch(`${API_BASE}/posts/${pid}`).then(r => r.json()).then(d => {
+                                    if (d && d.data) {
+                                        postsData.unshift(d.data);
+                                        allPostsData.unshift(d.data);
+                                        openPostDetail(pid);
+                                    }
+                                });
+                            }
+                        }
+                    } catch (e) {}
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+                document.getElementById('posts-list').innerHTML = `
+                    <div class="empty-state">
+                        加载失败，请检查服务器
+                        <div class="empty-state-text">请稍后重试或联系管理员</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染帖子
+        function renderPosts(filter) {
+            const container = document.getElementById('posts-list');
+            const filteredPosts = filter === 'all'
+                ? postsData
+                : postsData.filter(p => p.type === filter);
+
+            let html = '';
+
+            if (isSearching) {
+                html += `
+                    <div style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:white;padding:15px;margin-bottom:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(102,126,234,0.3);">
+                        <div>
+                            <strong>🔍 AI搜索结果</strong><br>
+                            <small style="opacity:0.9;">显示 ${filteredPosts.length} 条相关帖子</small>
+                        </div>
+                        <button onclick="clearSearch()" style="background:white;color:#667eea;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.1);">← 返回全部</button>
+                    </div>
+                `;
+            }
+
+            if (filteredPosts.length === 0 && !isSearching) {
+                container.innerHTML = `
+                    ${html}
+                    <div class="empty-state">
+                        暂无相关内容
+                        <div class="empty-state-text">试试切换其他分类或发布新内容</div>
+                    </div>
+                `;
+                return;
+            }
+
+            html += filteredPosts.map(post => `
+                <div class="post-card" onclick="openPostDetail('${post.id}')">
+                    <div class="post-header">
+                        <div class="avatar">${(post.author?.nickname || '匿')[0]}</div>
+                        <div class="author-info">
+                            <div class="author-name">${post.author?.nickname || '匿名用户'}</div>
+                            <div class="post-time">${formatTime(post.created_at)}</div>
+                        </div>
+                        <span class="post-type-badge type-${post.type}">${getTypeLabel(post.type)}</span>
+                    </div>
+                    ${post.media_urls && post.media_urls.length > 0 ? `
+                        <div class="post-images">
+                            ${post.media_urls.map((media, idx) => `
+                                <img src="${safeDataUrl(media.url)}" alt="帖子图片${idx + 1}" class="post-image" loading="lazy">
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="post-content">${escapeHtml(post.content)}</div>
+                    ${post.tags && post.tags.length > 0 ? `
+                        <div class="post-tags">
+                            ${post.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="post-actions" onclick="event.stopPropagation()">
+                        <button class="action-btn ${post.is_liked ? 'liked' : ''}" onclick="likePost('${post.id}', this)">
+                            ❤️ ${post.like_count || 0}
+                        </button>
+                        <button class="action-btn" onclick="openPostDetail('${post.id}')">
+                            💬 ${(post.comments || []).length}
+                        </button>
+                        <button class="action-btn" onclick="sharePost('${post.id}')">
+                            📤 分享
+                        </button>
+                        ${post.author?.id === (currentUser?.id || 'demo_user') ? `
+                            <button class="action-btn delete-post-btn" onclick="deletePost('${post.id}')">
+                                🗑️
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 清除搜索结果，返回全部帖子
+        function clearSearch() {
+            isSearching = false;
+            postsData = [...allPostsData];
+            renderPosts(currentTab);
+            showToast('已返回全部帖子');
+        }
+
+        // 切换Tab
+        function switchTab(tab, element) {
+            currentTab = tab;
+
+            document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            renderPosts(tab);
+        }
+
+        // 切换页面
+        function switchPage(page) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (page === 'home') {
+                switchTab('all', document.querySelector('.tab-item'));
+            }
+        }
+
+        // 打开发帖弹窗
+        function openPublishModal() {
+            document.getElementById('publish-modal-overlay').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('publish-modal').classList.add('show');
+            }, 10);
+        }
+
+        // 关闭发帖弹窗
+        function closePublishModal() {
+            document.getElementById('publish-modal').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('publish-modal-overlay').classList.remove('show');
+            }, 300);
+        }
+
+        // 提交发帖
+        async function submitPost() {
+            const content = document.getElementById('post-content-input').value.trim();
+            const type = document.getElementById('post-type-select').value;
+            const tagsStr = document.getElementById('post-tags-input').value.trim();
+            const isAnonymous = document.getElementById('anonymous-checkbox').checked;
+
+            if (!content) {
+                showToast('请输入内容');
+                return;
+            }
+
+            const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(t => t) : [];
+
+            // 提取图片数据
+            const mediaUrls = mediaFiles
+                .filter(m => m.type === 'image')
+                .map(m => ({
+                    type: 'image',
+                    url: m.src
+                }));
+
+            console.log('📝 发帖数据详情:', {
+                author_id: currentUser?.id || 'demo_user',
+                content_length: content.length,
+                content_preview: content.substring(0, 50),
+                type: type,
+                tags_count: tags.length,
+                images_count: mediaUrls.length,
+                image_details: mediaUrls.map((img, idx) => ({
+                    index: idx,
+                    url_length: img.url.length,
+                    url_prefix: img.url.substring(0, 30),
+                    url_type: img.url.includes(';') ? img.url.split(';')[0] : 'unknown'
+                }))
+            });
+
+            try {
+                const response = await fetch(`${API_BASE}/posts?author_id=${currentUser?.id || 'demo_user'}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        content: content,
+                        type: type,
+                        tags: tags,
+                        is_anonymous: isAnonymous,
+                        media_urls: mediaUrls
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    let errorMessage = `发布失败 (HTTP ${response.status})`;
+
+                    switch (response.status) {
+                        case 404:
+                            errorMessage = '用户不存在，请先登录';
+                            break;
+                        case 400:
+                            errorMessage = errorData.detail || '请求参数错误';
+                            break;
+                        case 422:
+                            errorMessage = '数据格式错误，请检查输入内容';
+                            break;
+                        case 500:
+                            errorMessage = '服务器内部错误，请稍后重试';
+                            break;
+                        default:
+                            errorMessage = errorData.detail || `服务器错误 (${response.status})`;
+                    }
+
+                    console.error('发帖失败详情:', {
+                        status: response.status,
+                        statusText: response.statusText,
+                        errorData: errorData,
+                        requestData: {
+                            url: `${API_BASE}/posts?author_id=${currentUser?.id || 'demo_user'}`,
+                            content_length: content.length,
+                            type: type,
+                            tags_count: tags.length,
+                            images_count: mediaUrls.length
+                        }
+                    });
+
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showToast('发布成功！');
+                    closePublishModal();
+                    document.getElementById('post-content-input').value = '';
+                    document.getElementById('post-tags-input').value = '';
+                    // 清空媒体预览
+                    mediaFiles = [];
+                    document.getElementById('media-preview').innerHTML = '';
+                    loadPosts();
+                } else {
+                    throw new Error(data.message || data.detail || '未知错误');
+                }
+            } catch (error) {
+                console.error('发帖完整错误:', error);
+                showToast('❌ 发布失败：' + error.message);
+            }
+        }
+
+        // 打开AI助手弹窗
+        function openAIModal() {
+            document.getElementById('ai-modal-overlay').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('ai-modal').classList.add('show');
+            }, 10);
+        }
+
+        // 关闭AI助手弹窗
+        function closeAIModal() {
+            document.getElementById('ai-modal').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('ai-modal-overlay').classList.remove('show');
+            }, 300);
+        }
+
+        // 发送AI查询
+        async function sendQuery(query) {
+            if (!query) {
+                query = document.getElementById('ai-input').value.trim();
+            } else {
+                document.getElementById('ai-input').value = query;
+            }
+
+            if (!query) return;
+
+            const resultContainer = document.getElementById('ai-result');
+
+            resultContainer.innerHTML = `
+                <div style="text-align:center;padding:30px;">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top:15px;color:#666;">AI正在思考...</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(
+                    `${API_BASE}/ai/workflow?query=${encodeURIComponent(query)}`
+                );
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    renderAIResult(data.data, resultContainer);
+
+                    if (data.data.posts && data.data.posts.length > 0) {
+                        isSearching = true;
+                        postsData = data.data.posts;
+                        renderPosts(currentTab);
+                        closeAIModal();
+                        showToast(`找到 ${data.data.posts.length} 条相关结果（点击"返回全部"可查看所有帖子）`);
+                    } else {
+                        showToast('未找到相关结果');
+                    }
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div style="color:#e91e63;padding:20px;text-align:center;">
+                        ❌ 执行失败<br><br>${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染AI结果
+        function renderAIResult(data, container) {
+            const intent = data.intent || {};
+            const log = data.execution_log || [];
+
+            let html = '';
+
+            html += `
+                <div class="workflow-step" style="border-left-color:#4caf50;">
+                    <div class="step-label">👤 用户输入</div>
+                    <div class="step-content"><strong>"${data.query}"</strong></div>
+                </div>
+            `;
+
+            if (intent.intent_type) {
+                html += `
+                    <div class="workflow-step" style="border-left-color:#4caf50;">
+                        <div class="step-label">[H] LLM 理解意图 ✅</div>
+                        <div class="step-content">
+                            <strong>意图：</strong>${getIntentLabel(intent.intent_type)}<br>
+                            <strong>关键词：</strong>${(intent.entities?.keywords||[]).join(', ') || '-'}<br>
+                            <strong>置信度：</strong>${((intent.confidence||0)*100).toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            }
+
+            const iNode = log.find(l => l.node === 'I');
+            if (iNode) {
+                html += `
+                    <div class="workflow-step" style="border-left-color:#2196f3;">
+                        <div class="step-label">[I] LLM 生成代码 ✅</div>
+                        <div class="step-content">
+                            <code style="background:#f5f5f5;padding:5px;border-radius:4px;display:block;word-break:break-all;font-size:12px;">
+                                ${escapeHtml(iNode.output?.code_snippet || '')}
+                            </code>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (data.optimizations && data.optimizations.length > 0) {
+                html += `
+                    <div class="workflow-step" style="border-left-color:#ff9800;">
+                        <div class="step-label">[J] LLM 优化代码 ✅</div>
+                        <div class="step-content">
+                            <ul style="margin:5px 0 5px 18px;font-size:12px;">
+                                ${data.optimizations.map(opt => `<li>${opt}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (data.posts && data.posts.length > 0) {
+                html += `
+                    <div class="workflow-step" style="border-left-color:#9c27b0;">
+                        <div class="step-label">[Tool] 数据库查询 ✅</div>
+                        <div class="step-content">
+                            <strong>返回 ${data.posts.length} 条结果</strong>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 点赞/取消点赞
+        async function likePost(postId, btn) {
+            try {
+                const isCurrentlyLiked = btn.classList.contains('liked');
+                const method = isCurrentlyLiked ? 'DELETE' : 'POST';
+                const url = `${API_BASE}/posts/${postId}/like?user_id=${currentUser?.id || 'demo_user'}`;
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    btn.classList.toggle('liked');
+                    btn.innerHTML = `❤️ ${data.data.like_count}`;
+                    showToast(isCurrentlyLiked ? '已取消点赞' : '点赞成功');
+
+                    // 更新本地数据中的is_liked状态
+                    const postIndex = postsData.findIndex(p => p.id === postId);
+                    if (postIndex !== -1) {
+                        postsData[postIndex].is_liked = !isCurrentlyLiked;
+                        postsData[postIndex].like_count = data.data.like_count;
+                    }
+                } else {
+                    showToast(data.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('点赞操作失败:', error);
+                showToast('网络错误，请重试');
+            }
+        }
+
+        // 显示评论弹窗
+        function showComments(postId) {
+            const post = postsData.find(p => p.id === postId);
+            if (!post) return;
+
+            currentCommentPostId = postId;
+            const comments = post.comments || [];
+
+            const modalHtml = `
+                <div class="comment-modal-overlay" id="comment-modal-overlay" onclick="closeCommentModal(event)">
+                    <div class="comment-modal" onclick="event.stopPropagation()">
+                        <div class="comment-header">
+                            <h3>💬 评论 (${comments.length})</h3>
+                            <button class="close-btn" onclick="closeCommentModal()">&times;</button>
+                        </div>
+                        <div class="comment-list" id="comment-list">
+                            ${comments.length > 0 ? comments.map(comment => `
+                                <div class="comment-item">
+                                    <div class="comment-avatar">${(comment.nickname || '匿名用户').charAt(0)}</div>
+                                    <div class="comment-content">
+                                        <div class="comment-author">${escapeHtml(comment.nickname || '匿名用户')}</div>
+                                        <div class="comment-text">${escapeHtml(comment.content)}</div>
+                                        <div class="comment-time">${formatTime(comment.created_at)}</div>
+                                    </div>
+                                </div>
+                            `).join('') : '<div class="no-comments">暂无评论，快来抢沙发吧~</div>'}
+                        </div>
+                        <div class="comment-input-area">
+                            <textarea id="comment-input" placeholder="写下你的评论..." rows="3"></textarea>
+                            <button class="submit-comment-btn" onclick="submitComment()">发送</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            setTimeout(() => {
+                document.getElementById('comment-modal-overlay').classList.add('show');
+            }, 10);
+        }
+
+        // 关闭评论弹窗
+        function closeCommentModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const overlay = document.getElementById('comment-modal-overlay');
+            if (overlay) {
+                overlay.classList.remove('show');
+                setTimeout(() => overlay.remove(), 300);
+            }
+        }
+
+        // 提交评论
+        async function submitComment() {
+            if (!currentUser) { showToast('请先登录'); return; }
+            const input = document.getElementById('comment-input');
+            const content = input.value.trim();
+
+            if (!content) {
+                showToast('请输入评论内容');
+                return;
+            }
+
+            if (!currentCommentPostId) {
+                showToast('帖子信息丢失');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${currentCommentPostId}/comments`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: currentUser?.id || 'demo_user',
+                        content: content
+                    })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showToast('评论成功！');
+                    input.value = '';
+
+                    // 更新本地数据
+                    const postIndex = postsData.findIndex(p => p.id === currentCommentPostId);
+                    if (postIndex !== -1) {
+                        if (!postsData[postIndex].comments) {
+                            postsData[postIndex].comments = [];
+                        }
+                        postsData[postIndex].comments.push(data.data);
+
+                        // 刷新评论列表显示
+                        renderComments(currentCommentPostId);
+
+                        // 刷新主列表的评论数
+                        renderPosts(currentTab);
+                    }
+                } else {
+                    showToast(data.message || '评论失败');
+                }
+            } catch (error) {
+                console.error('评论失败:', error);
+                showToast('网络错误，请重试');
+            }
+        }
+
+        // 渲染评论列表（用于更新）
+        function renderComments(postId) {
+            const post = postsData.find(p => p.id === postId);
+            if (!post) return;
+
+            const comments = post.comments || [];
+            const commentList = document.getElementById('comment-list');
+
+            if (commentList) {
+                commentList.innerHTML = comments.length > 0 ? comments.map(comment => `
+                    <div class="comment-item">
+                        <div class="comment-avatar">${(comment.nickname || '匿名用户').charAt(0)}</div>
+                        <div class="comment-content">
+                            <div class="comment-author">${escapeHtml(comment.nickname || '匿名用户')}</div>
+                            <div class="comment-text">${escapeHtml(comment.content)}</div>
+                            <div class="comment-time">${formatTime(comment.created_at)}</div>
+                        </div>
+                    </div>
+                `).join('') : '<div class="no-comments">暂无评论，快来抢沙发吧~</div>';
+            }
+        }
+
+        // 打开帖子详情页
+        function openPostDetail(postId) {
+            const post = postsData.find(p => p.id === postId);
+            if (!post) return;
+
+            currentCommentPostId = postId;
+            const comments = post.comments || [];
+
+            const detailHtml = `
+                <div class="post-detail-overlay" id="post-detail-overlay" onclick="closePostDetail(event)">
+                    <div class="post-detail-container" onclick="event.stopPropagation()">
+                        <div class="detail-header">
+                            <button class="detail-close-btn" onclick="closePostDetail()">← 返回</button>
+                            <div class="detail-title">帖子详情</div>
+                            <div style="width: 60px;"></div>
+                        </div>
+                        <div class="detail-body" id="detail-body">
+                            <div class="detail-post-info">
+                                <div class="detail-post-header">
+                                    <div class="detail-avatar">${(post.author?.nickname || '匿')[0]}</div>
+                                    <div class="detail-author-info">
+                                        <div class="detail-author-name">${escapeHtml(post.author?.nickname || '匿名用户')}</div>
+                                        <div class="detail-post-time">${formatTime(post.created_at)}</div>
+                                    </div>
+                                    <span class="detail-type-badge type-${post.type}">${getTypeLabel(post.type)}</span>
+                                </div>
+                                <div class="detail-post-content">${escapeHtml(post.content)}</div>
+                                ${post.media_urls && post.media_urls.length > 0 ? `
+                                    <div class="detail-images">
+                                        ${post.media_urls.map((media, idx) => `
+                                            <img src="${safeDataUrl(media.url)}" alt="帖子图片${idx + 1}" class="detail-image">
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                ${post.tags && post.tags.length > 0 ? `
+                                    <div class="detail-tags">
+                                        ${post.tags.map(tag => `<span class="detail-tag">#${tag}</span>`).join('')}
+                                    </div>
+                                ` : ''}
+                                <div class="detail-actions">
+                                    <div class="detail-action-item ${post.is_liked ? 'liked' : ''}" onclick="detailLikePost('${post.id}', this)" id="detail-like-btn">
+                                        ❤️ <span id="detail-like-count">${post.like_count || 0}</span>
+                                    </div>
+                                    <div class="detail-action-item">
+                                        💬 <span>${comments.length}</span>
+                                    </div>
+                                    <div class="detail-action-item" onclick="sharePost('${post.id}')">
+                                        📤 分享
+                                    </div>
+                                    ${post.author?.id === (currentUser?.id || 'demo_user') ? `
+                                        <div class="detail-action-item delete-btn" onclick="deletePost('${post.id}')">
+                                            🗑️ 删除
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="detail-comments-section">
+                                <div class="detail-comments-header">💬 评论 (${comments.length})</div>
+                                <div class="detail-comment-list" id="detail-comment-list">
+                                    ${comments.length > 0 ? comments.map(comment => `
+                                        <div class="detail-comment-item">
+                                            <div class="detail-comment-avatar">${(comment.nickname || '匿名用户').charAt(0)}</div>
+                                            <div class="detail-comment-content">
+                                                <div class="detail-comment-author">${escapeHtml(comment.nickname || '匿名用户')}</div>
+                                                <div class="detail-comment-text">${escapeHtml(comment.content)}</div>
+                                                <div class="detail-comment-time">${formatTime(comment.created_at)}</div>
+                                            </div>
+                                        </div>
+                                    `).join('') : '<div class="no-comments-text">暂无评论，快来抢沙发吧~</div>'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-input-area">
+                            <textarea id="detail-comment-input" placeholder="写下你的评论..." rows="2"></textarea>
+                            <button class="detail-send-btn" onclick="detailSubmitComment()">发送</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', detailHtml);
+            setTimeout(() => {
+                document.getElementById('post-detail-overlay').classList.add('show');
+            }, 10);
+        }
+
+        // 关闭帖子详情页
+        function closePostDetail(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const overlay = document.getElementById('post-detail-overlay');
+            if (overlay) {
+                overlay.classList.remove('show');
+                setTimeout(() => overlay.remove(), 300);
+            }
+        }
+
+        // 删除帖子
+        async function deletePost(postId) {
+            if (!confirm('确定要删除这个帖子吗？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}?user_id=${currentUser?.id || 'demo_user'}`, {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showToast('删除成功！');
+                    closePostDetail();
+                    // 从本地数据中移除
+                    postsData = postsData.filter(p => p.id !== postId);
+                    renderPosts(currentTab);
+                } else {
+                    throw new Error(data.detail || data.message);
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                showToast(error.message === '只能删除自己的帖子' ? '只能删除自己的帖子' : '删除失败，请重试');
+            }
+        }
+
+        // 详情页点赞
+        async function detailLikePost(postId, btnElement) {
+            if (!currentUser) { showToast('请先登录'); return; }
+            try {
+                const isCurrentlyLiked = btnElement.classList.contains('liked');
+                const method = isCurrentlyLiked ? 'DELETE' : 'POST';
+                const url = `${API_BASE}/posts/${postId}/like?user_id=${currentUser?.id || 'demo_user'}`;
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    btnElement.classList.toggle('liked');
+                    document.getElementById('detail-like-count').textContent = data.data.like_count;
+                    showToast(isCurrentlyLiked ? '已取消点赞' : '点赞成功');
+
+                    const postIndex = postsData.findIndex(p => p.id === postId);
+                    if (postIndex !== -1) {
+                        postsData[postIndex].is_liked = !isCurrentlyLiked;
+                        postsData[postIndex].like_count = data.data.like_count;
+                    }
+
+                    renderPosts(currentTab);
+                } else {
+                    showToast(data.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('点赞操作失败:', error);
+                showToast('网络错误，请重试');
+            }
+        }
+
+        // 详情页发送评论
+        async function detailSubmitComment() {
+            const input = document.getElementById('detail-comment-input');
+            const content = input.value.trim();
+
+            if (!content) {
+                showToast('请输入评论内容');
+                return;
+            }
+
+            if (!currentCommentPostId) {
+                showToast('帖子信息丢失');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${currentCommentPostId}/comments`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: currentUser?.id || 'demo_user',
+                        content: content
+                    })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showToast('评论成功！');
+                    input.value = '';
+
+                    const postIndex = postsData.findIndex(p => p.id === currentCommentPostId);
+                    if (postIndex !== -1) {
+                        if (!postsData[postIndex].comments) {
+                            postsData[postIndex].comments = [];
+                        }
+                        postsData[postIndex].comments.push(data.data);
+
+                        const commentList = document.getElementById('detail-comment-list');
+                        if (commentList) {
+                            const newCommentHtml = `
+                                <div class="detail-comment-item">
+                                    <div class="detail-comment-avatar">${(data.data.nickname || '匿名用户').charAt(0)}</div>
+                                    <div class="detail-comment-content">
+                                        <div class="detail-comment-author">${escapeHtml(data.data.nickname || '匿名用户')}</div>
+                                        <div class="detail-comment-text">${escapeHtml(data.data.content)}</div>
+                                        <div class="detail-comment-time">${formatTime(data.data.created_at)}</div>
+                                    </div>
+                                </div>
+                            `;
+                            if (commentList.querySelector('.no-comments-text')) {
+                                commentList.innerHTML = newCommentHtml;
+                            } else {
+                                commentList.insertAdjacentHTML('beforeend', newCommentHtml);
+                            }
+                        }
+
+                        renderPosts(currentTab);
+                    }
+                } else {
+                    showToast(data.message || '评论失败');
+                }
+            } catch (error) {
+                console.error('评论失败:', error);
+                showToast('网络错误，请重试');
+            }
+        }
+
+        // 分享
+        function sharePost(postId) {
+            showToast('已复制链接到剪贴板');
+        }
+
+        // 打开AI聊天
+        function openChatList() {
+            window.location.href = '/ai-chat.html';
+        }
+
+        // 打开用户中心
+        function openUserCenter() {
+            window.location.href = '/profile.html';
+        }
+
+        // 悬浮AI入口
+        function openAIChat() {
+            window.location.href = '/ai-chat.html';
+        }
+
+        // Toast提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 辅助函数
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            return date.toLocaleString('zh-CN', {
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                share: '分享',
+                confession: '表白',
+                activity: '活动',
+                lost: '寻物',
+                rant: '吐槽'
+            };
+            return labels[type] || type;
+        }
+
+        function getIntentLabel(type) {
+            const labels = {
+                query_post: '查询帖子',
+                create_post: '发布帖子',
+                interactive: '交互操作',
+                chat: '私信聊天'
+            };
+            return labels[type] || type;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * dataURL 占位处理：如果 dataURL 解析失败，
+         * 前端通过 CSS 渐变 + emoji 文字占位渲染。
+         * 当前实现：直接返回原 url，让 onerror 兜底切到占位。
+         */
+        function safeDataUrl(url) {
+            if (!url) return '';
+            // base64 字符串里的 + / = 字符在 data URL 中需要 URL 编码，
+            // 否则浏览器解析 src 时会把它当作空格/路径分隔，导致 ERR_INVALID_URL
+            if (url.startsWith('data:') && url.includes(';base64,')) {
+                const idx = url.indexOf(';base64,') + 8;
+                return url.slice(0, idx) + url.slice(idx).replace(/\+/g, '%2B').replace(/\//g, '%2F');
+            }
+            return url;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendQuery();
+        }
+
+        // 媒体文件存储
+        let mediaFiles = [];
+        let cameraStream = null;
+
+        // 处理媒体上传
+        function handleMediaUpload(input, type) {
+            const files = input.files;
+            const previewContainer = document.getElementById('media-preview');
+
+            for (let file of files) {
+                if (type === 'image' && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        addMediaPreview(e.target.result, 'image', file);
+                    };
+                    reader.readAsDataURL(file);
+                } else if (type === 'video' && file.type.startsWith('video/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        addMediaPreview(e.target.result, 'video', file);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            input.value = '';
+        }
+
+        // 添加媒体预览
+        function addMediaPreview(src, type, file) {
+            const previewContainer = document.getElementById('media-preview');
+            const item = document.createElement('div');
+            item.className = 'media-preview-item';
+
+            if (type === 'image') {
+                item.innerHTML = `
+                    <img src="${safeDataUrl(src)}" alt="预览图片">
+                    <button class="remove-media" onclick="removeMedia(this, '${src}')">×</button>
+                `;
+            } else if (type === 'video') {
+                item.innerHTML = `
+                    <video src="${src}" controls></video>
+                    <button class="remove-media" onclick="removeMedia(this, '${src}')">×</button>
+                `;
+            }
+
+            previewContainer.appendChild(item);
+            mediaFiles.push({ src, type, file });
+        }
+
+        // 移除媒体
+        function removeMedia(button, src) {
+            const item = button.parentElement;
+            item.remove();
+            mediaFiles = mediaFiles.filter(m => m.src !== src);
+        }
+
+        // 打开摄像头
+        async function openCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false
+                });
+
+                const videoElement = document.getElementById('camera-video');
+                videoElement.srcObject = cameraStream;
+
+                document.getElementById('camera-preview').style.display = 'block';
+                document.getElementById('camera-controls').style.display = 'flex';
+            } catch (error) {
+                console.error('无法访问摄像头:', error);
+                showToast('无法访问摄像头，请检查权限设置');
+            }
+        }
+
+        // 拍照
+        function capturePhoto() {
+            const videoElement = document.getElementById('camera-video');
+            const canvas = document.createElement('canvas');
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoElement, 0, 0);
+
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            addMediaPreview(imageDataUrl, 'image', null);
+
+            closeCamera();
+            showToast('照片已添加');
+        }
+
+        // 关闭摄像头
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+
+            document.getElementById('camera-preview').style.display = 'none';
+            document.getElementById('camera-controls').style.display = 'none';
+        }
+
+        // 关闭发帖弹窗时清理资源
+        const originalClosePublishModal = closePublishModal;
+        closePublishModal = function() {
+            closeCamera();
+            document.getElementById('media-preview').innerHTML = '';
+            mediaFiles = [];
+            originalClosePublishModal();
+        };
+    </script>
+</body>
+</html>

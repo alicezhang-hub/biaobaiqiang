@@ -1,0 +1,92 @@
+# =====================================================
+# 校园表白墙  .gitignore
+# 仓库根目录，匹配所有子目录
+# =====================================================
+
+# ---------- Python 虚拟环境 ----------
+.venv/
+venv/
+env/
+ENV/
+/项目实现/backend/venv/
+/项目实现/backend/lib/
+/项目实现/backend/lib64/
+/项目实现/backend/include/
+/项目实现/backend/bin/
+/项目实现/backend/share/
+/项目实现/backend/pyvenv.cfg
+
+# ---------- Python 缓存 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ---------- 敏感信息：绝对不提交 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- 运行期生成的日志/调试文件 ----------
+_*.log
+_*.txt
+_*.json
+_*.cmd
+_*.py
+!_e2e_quick.py
+!_e2e_inline.py
+!/项目实现/backend/_e2e_quick.py
+!/项目实现/backend/_e2e_inline.py
+back.log
+response.json
+t.log
+
+# ---------- 数据库与测试残留 ----------
+*.db
+*.sqlite
+*.sqlite3
+biaobaiqiang.db
+/项目实现/backend/biaobaiqiang.db
+/项目实现/frontend/uploads/
+
+# ---------- 系统/编辑器 ----------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+desktop.ini
+
+# ---------- 上传文件 ----------
+/uploads/
+/项目实现/frontend/uploads/
+/项目实现/backend/uploads/
+
+# ---------- 临时文件 ----------
+*.tmp
+*.bak
+*.swp
+.tmp/
+
+# ---------- 单独的调试脚本（保留重要的） ----------
+check_bad.py
+check_urls.py
+gen_b64.py
+restart_and_check.py
+start_back.py
+kill8000.ps1
+analyze_results.py
+check_indent.py
+check_lines.py
+check_results.py
+debug_results.py
+diagnose_ai.py
+diagnose_detailed.py
+/项目实现/backend/_auth_test.cmd
+/项目实现/backend/_dbg.py
+/项目实现/backend/_t.py
