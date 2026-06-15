@@ -1,10 +1,24 @@
-fastapi==0.109.0
-uvicorn==0.27.0
-pydantic==2.5.3
-python-jose==3.3.0
-passlib==1.7.4
-python-multipart==0.0.6
-openai==1.12.0
-httpx==0.26.0
-supabase==2.6.0
-python-dotenv==1.0.1
+# 智能校园表白墙 - Python 依赖
+# Railway/Render 自动安装此文件中的所有包
+# 本地开发: .\venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Web 框架
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+
+# 异步 HTTP（LLM 客户端用）
+aiohttp>=3.9.0
+httpx>=0.26.0
+
+# 数据库（Supabase 官方 SDK）
+supabase>=2.6.0
+
+# 表单解析（FastAPI 文件上传用）
+python-multipart>=0.0.6
+
+# JWT（session_token 用，PyJWT 比 python-jose 轻量）
+PyJWT>=2.8.0
+
+# 可选：openai 库（如果想用 OpenAI SDK 替代 httpx）
+# openai>=1.12.0

@@ -92,6 +92,15 @@ async def auth_js():
     raise HTTPException(404, "auth.js not found")
 
 
+@app.get("/config.js")
+async def config_js():
+    """前端运行时配置（API_BASE 等）"""
+    p = os.path.join(FRONTEND_DIR, "config.js")
+    if os.path.exists(p):
+        return FileResponse(p, media_type="application/javascript")
+    raise HTTPException(404, "config.js not found")
+
+
 @app.get("/health")
 async def health():
     return {"status": "healthy", "db": "supabase"}
@@ -99,4 +108,7 @@ async def health():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8001, reload=False)
+    # Railway / Heroku / Render 通过 PORT 环境变量指定端口
+    # 本地开发默认 8001
+    port = int(os.environ.get("PORT", 8001))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

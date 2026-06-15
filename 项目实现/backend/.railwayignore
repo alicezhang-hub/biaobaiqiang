@@ -1,0 +1,29 @@
+# Railway / 云平台忽略（venv 不会上传，但保险起见写上）
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# 敏感配置
+.env
+.env.local
+.env.*.local
+
+# 开发工具
+.vscode/
+.idea/
+*.log
+*.swp
+.DS_Store
+
+# 数据/媒体
+data/
+media/
+uploads/
+
+# 测试/E2E 文件
+_*.py
+test_*.py
+_check_*.py

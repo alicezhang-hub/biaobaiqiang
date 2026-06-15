@@ -1723,9 +1723,11 @@
     <!-- Toast提示 -->
     <div class="toast" id="toast"></div>
 
+    <script src="config.js"></script>
     <script src="auth.js"></script>
     <script>
-        const API_BASE = 'http://localhost:8001/v1';
+        // 由 /config.js 注入；保留 fallback 兼容本地无 config.js 的旧版部署
+        var API_BASE = window.API_BASE || 'http://localhost:8001/v1';
         let currentTab = 'all';
         let postsData = [];
         let allPostsData = [];
